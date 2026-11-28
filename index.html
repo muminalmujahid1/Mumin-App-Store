@@ -220,6 +220,28 @@
       };
     }
 
+    // Each browser is counted once per app
+    const counting = new Set();
+
+    async function countDownload(app) {
+      const key = "mumin_downloaded_" + app.id;
+      try { if (localStorage.getItem(key)) return; } catch (error) {}
+      if (counting.has(app.id)) return;
+      counting.add(app.id);
+
+      try {
+        const response = await fetch(API_URL + "/" + Number(app.id) + "/download", { method: "POST", keepalive: true });
+        if (!response.ok) throw new Error("count failed");
+        try { localStorage.setItem(key, "1"); } catch (error) {}
+        app.downloads += 1;
+        renderApps();
+        const box = $("downloadCount");
+        if (box && Number(box.dataset.id) === Number(app.id)) box.textContent = app.downloads.toLocaleString("bn-BD");
+      } catch (error) {
+        counting.delete(app.id);
+      }
+    }
+
     async function loadApps() {
       appGrid.innerHTML = '<div class="state">অ্যাপ লোড হচ্ছে...</div>';
       try {
@@ -227,7 +249,11 @@
         if (!response.ok) throw new Error("API response error: " + response.status);
         const data = await response.json();
         if (data.success !== true || !Array.isArray(data.apps)) throw new Error("Invalid API response");
-        allApps = data.apps.map(normalizeApp);
+        allApps = data.apps.map(app => ({
+          ...normalizeApp(app),
+          // stays null until the server sends a count
+          downloads: typeof app.download_count === "number" ? app.download_count : null
+        }));
         buildCategories();
         renderApps();
       } catch (error) {
@@ -270,7 +296,7 @@
           <div>
             <b>${escapeHTML(app.name)}</b>
             <small>${escapeHTML(app.developer)}</small>
-            <small>${escapeHTML(app.category)} · v${escapeHTML(app.version)}</small>
+            <small>${escapeHTML(app.category)} · v${escapeHTML(app.version)}${app.downloadUrl && app.downloads !== null ? ` · ⬇ ${app.downloads.toLocaleString("bn-BD")}` : ""}</small>
           </div>
         </button>
       `).join("") : '<div class="state">কোনো অ্যাপ পাওয়া যায়নি।</div>';
@@ -285,12 +311,11 @@
       const app = allApps.find(item => Number(item.id) === Number(id));
       if (!app) return;
 
-      const platform = { web: "Web", android: "Android", both: "Web ও Android" }[app.platform] || app.platform;
 
       // One main button: Install when there is an APK, otherwise Open
       const buttons = [
         app.downloadUrl ? `<a class="main-action" id="installLink" href="${escapeHTML(app.downloadUrl)}"
-          rel="noopener noreferrer" onclick="startDownload()">Install</a>` : "",
+          rel="noopener noreferrer" onclick="startDownload(${Number(app.id)})">Install</a>` : "",
         app.appUrl ? `<a class="${app.downloadUrl ? "side-action" : "main-action"}" href="${escapeHTML(app.appUrl)}"
           target="_blank" rel="noopener noreferrer">${app.downloadUrl ? "ওয়েবে খুলুন" : "Open"}</a>` : ""
       ].join("");
@@ -306,7 +331,7 @@
         </div>
         <div class="facts">
           <div><b>${escapeHTML(app.version)}</b><span>ভার্সন</span></div>
-          <div><b>${escapeHTML(platform)}</b><span>প্ল্যাটফর্ম</span></div>
+          ${app.downloadUrl && app.downloads !== null ? `<div><b id="downloadCount" data-id="${Number(app.id)}">${app.downloads.toLocaleString("bn-BD")}</b><span>ডাউনলোড</span></div>` : ""}
           ${app.updatedAt ? `<div><b>${escapeHTML(app.updatedAt)}</b><span>আপডেট</span></div>` : ""}
         </div>
         <div class="actions">${buttons || "<p>এই অ্যাপের কোনো লিংক যোগ করা হয়নি।</p>"}</div>
@@ -337,7 +362,9 @@
     }
 
     // The link itself downloads the file; this shows the guide
-    function startDownload() {
+    function startDownload(id) {
+      const app = allApps.find(item => Number(item.id) === Number(id));
+      if (app && app.downloads !== null) countDownload(app);
       showToast("ডাউনলোড শুরু হচ্ছে...");
       $("installGuide").open = true;
     }
