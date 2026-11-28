@@ -1,5 +1,4 @@
-
-const CACHE = "mumin-app-store-v3";
+const CACHE = "mumin-app-store-v4";
 
 const FILES = [
   "./",
@@ -16,7 +15,7 @@ self.addEventListener("install", event => {
       await Promise.all(
         FILES.map(async file => {
           try {
-            await cache.add(file);
+            await cache.add(new Request(file, { cache: "reload" }));
           } catch (error) {
             console.warn("Cache skipped:", file, error);
           }
@@ -42,12 +41,26 @@ self.addEventListener("activate", event => {
   self.clients.claim();
 });
 
+// Network first: show the newest version, use the saved copy only when offline
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
+  // The API and other websites are not handled here
+  if (new URL(event.request.url).origin !== self.location.origin) return;
+
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      return cached || fetch(event.request);
-    })
+    fetch(event.request)
+      .then(response => {
+        if (response.ok && !event.request.url.includes("admin")) {
+          const copy = response.clone();
+          event.waitUntil(
+            caches.open(CACHE).then(cache => cache.put(event.request, copy))
+          );
+        }
+        return response;
+      })
+      .catch(async () =>
+        (await caches.match(event.request)) || Response.error()
+      )
   );
 });
