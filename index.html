@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#071a2b">
-  <meta name="description" content="Mumin App Store - দরকারি অ্যাপ এক জায়গায়।">
+  <meta name="description" content="Mumin App Store - All the apps you need, in one place.">
   <meta name="google-site-verification" content="OuyxvgQ2g279YYz9v4QRrTdpvCcr6EDrU5EYn1Ju10I" />
   <title>Mumin App Store</title>
 
@@ -101,6 +101,10 @@
     .actions a { flex:1; text-align:center; text-decoration:none; border-radius:10px; padding:11px; font-weight:700; font-size:15px; }
     .main-action { background:var(--teal); color:#fff; }
     .main-action:hover { background:var(--teal-dark); }
+    .actions .done { flex:1; text-align:center; border-radius:10px; padding:11px; font-weight:700; font-size:15px; background:#dcf4f0; color:var(--teal-dark); }
+    .inst-note { margin-top:8px; font-size:13px; color:var(--muted); display:flex; gap:14px; flex-wrap:wrap; }
+    .inst-note a, .inst-note button { color:var(--teal-dark); font-size:13px; font-weight:600; text-decoration:none; padding:0; }
+    .tag-inst { font-size:11px; background:#dcf4f0; color:var(--teal-dark); border-radius:6px; padding:1px 6px; font-weight:600; margin-left:6px; }
     .side-action { border:1px solid var(--line); color:var(--teal-dark); }
     .section { margin-top:25px; }
     .section h3 { font-size:17px; color:var(--navy); margin-bottom:8px; }
@@ -170,10 +174,10 @@
       <div class="bar">
         <img src="./assets/mumin-app-store-logo.jpg" alt="Mumin App Store Logo">
         <div class="brand">Mumin <span>App Store</span></div>
-        <button id="storeInstall" hidden>স্টোর ইনস্টল করুন</button>
+        <button id="storeInstall" hidden>Install Store</button>
       </div>
       <div class="search">
-        <input id="searchInput" type="search" placeholder="অ্যাপ খুঁজুন..." aria-label="অ্যাপ খুঁজুন">
+        <input id="searchInput" type="search" placeholder="Search apps..." aria-label="Search apps">
       </div>
       <div class="chips" id="categories"></div>
     </div>
@@ -181,10 +185,10 @@
 
   <main class="wrap">
     <div id="popularBlock" class="block" hidden>
-      <div class="block-title"><h2>জনপ্রিয় অ্যাপ</h2></div>
+      <div class="block-title"><h2>Popular Apps</h2></div>
       <div class="hrow" id="popularRow"></div>
     </div>
-    <h1 id="listTitle">অ্যাপসমূহ</h1>
+    <h1 id="listTitle">Apps</h1>
     <div class="results-line" id="resultsLine"></div>
     <div class="app-grid" id="appGrid"></div>
   </main>
@@ -195,7 +199,7 @@
 
   <div class="modal" id="appModal" role="dialog" aria-modal="true">
     <div class="sheet" id="sheet">
-      <div class="sheet-top"><button class="back" id="modalClose" aria-label="ফিরে যান">←</button></div>
+      <div class="sheet-top"><button class="back" id="modalClose" aria-label="Go back">←</button></div>
       <div id="modalBody"></div>
     </div>
   </div>
@@ -214,8 +218,8 @@
     const appGrid = $("appGrid");
     const searchInput = $("searchInput");
     const modal = $("appModal");
-    const bn = n => Number(n || 0).toLocaleString("bn-BD");
-    const bnRate = n => Number(n || 0).toLocaleString("bn-BD", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const bn = n => Number(n || 0).toLocaleString("en-US");
+    const bnRate = n => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
     $("year").textContent = new Date().getFullYear();
 
@@ -260,15 +264,15 @@
       const text = String(value);
       const date = new Date(text.includes("T") ? text : text.replace(" ", "T") + "Z");
       if (isNaN(date)) return "";
-      return date.toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" });
+      return date.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
     }
 
     function normalizeApp(app) {
       return {
         id: app.id,
         name: app.name || "Untitled App",
-        description: app.description || "এই অ্যাপ সম্পর্কে বিস্তারিত তথ্য শীঘ্রই যোগ করা হবে।",
-        category: app.category || "অন্যান্য",
+        description: app.description || "Detailed information about this app will be added soon.",
+        category: app.category || "Other",
         icon: safeURL(app.icon_url),
         appUrl: safeURL(app.app_url),
         downloadUrl: safeURL(app.download_url),
@@ -279,6 +283,7 @@
         screenshots: parseList(app.screenshots).map(safeURL).filter(Boolean),
         features: parseList(app.features),
         instructions: parseList(app.instructions),
+        packageName: /^[A-Za-z][\w]*(\.[A-Za-z][\w]*)+$/.test(String(app.package_name || "")) ? String(app.package_name) : "",
         ratingAvg: Number(app.rating_avg) || 0,
         ratingCount: Number(app.rating_count) || 0
       };
@@ -304,6 +309,58 @@
         window.__tmpDevice = window.__tmpDevice || ("t" + Math.random().toString(36).slice(2, 14));
         return window.__tmpDevice;
       }
+    }
+
+    /* ---------- Install state (remembered on this device) ---------- */
+    // A web page cannot see which apps are on the phone, so the store
+    // remembers what this browser installed through it.
+    function getInstalled(id) {
+      try {
+        const raw = localStorage.getItem("mumin_installed_" + id);
+        return raw ? JSON.parse(raw) : null;
+      } catch (error) { return null; }
+    }
+
+    function setInstalled(app) {
+      try { localStorage.setItem("mumin_installed_" + app.id, JSON.stringify({ version: app.version, at: Date.now() })); } catch (error) {}
+    }
+
+    function resetInstalled(id) {
+      try { localStorage.removeItem("mumin_installed_" + id); } catch (error) {}
+      const app = allApps.find(item => Number(item.id) === Number(id));
+      if (app) refreshActions(app);
+      renderApps();
+    }
+
+    function actionsHTML(app) {
+      const inst = app.downloadUrl ? getInstalled(app.id) : null;
+      const installLink = label => `<a class="main-action" id="installLink" href="${escapeHTML(app.downloadUrl)}"
+          rel="noopener noreferrer" onclick="startDownload(${Number(app.id)})">${label}</a>`;
+      let main = "", note = "";
+
+      if (app.downloadUrl) {
+        if (inst && inst.version === app.version) {
+          main = app.packageName
+            ? `<a class="main-action" href="intent:#Intent;package=${escapeHTML(app.packageName)};end">Open</a>`
+            : `<div class="done">✓ Installed</div>`;
+          note = `<div class="inst-note"><a href="${escapeHTML(app.downloadUrl)}" onclick="startDownload(${Number(app.id)})">Download again</a><button onclick="resetInstalled(${Number(app.id)})">Not installed? Reset</button></div>`;
+        } else if (inst) {
+          main = installLink("Update");
+          note = `<div class="inst-note"><span>New version (v${escapeHTML(app.version)}) available</span></div>`;
+        } else {
+          main = installLink("Install");
+        }
+      }
+
+      const web = app.appUrl ? `<a class="${main ? "side-action" : "main-action"}" href="${escapeHTML(app.appUrl)}"
+          target="_blank" rel="noopener noreferrer">${main ? "Open on web" : "Open"}</a>` : "";
+
+      return `<div class="actions">${main + web || "<p>No links have been added for this app.</p>"}</div>${note}`;
+    }
+
+    function refreshActions(app) {
+      const box = $("actionsBox");
+      if (box && Number(box.dataset.id) === Number(app.id)) box.innerHTML = actionsHTML(app);
     }
 
     /* ---------- Downloads ---------- */
@@ -352,7 +409,7 @@
         console.error("Mumin App Store error:", error);
         $("resultsLine").textContent = "";
         $("popularBlock").hidden = true;
-        appGrid.innerHTML = '<div class="state">অ্যাপ লোড করা যায়নি। ইন্টারনেট সংযোগ দেখুন।<br><button onclick="loadApps()">আবার চেষ্টা করুন</button></div>';
+        appGrid.innerHTML = '<div class="state">Could not load apps. Please check your internet connection.<br><button onclick="loadApps()">Try again</button></div>';
       }
     }
 
@@ -360,7 +417,7 @@
       const names = ["all", ...new Set(allApps.map(app => app.category))];
       $("categories").innerHTML = names.map(name => `
         <button class="chip ${selectedCategory === name ? "active" : ""}"
-          data-category="${escapeHTML(name)}">${name === "all" ? "সব অ্যাপ" : escapeHTML(name)}</button>
+          data-category="${escapeHTML(name)}">${name === "all" ? "All apps" : escapeHTML(name)}</button>
       `).join("");
       $("categories").querySelectorAll(".chip").forEach(chip => {
         chip.addEventListener("click", () => {
@@ -408,8 +465,8 @@
       $("popularBlock").hidden = popular.length < 3;
       if (popular.length >= 3) $("popularRow").innerHTML = popular.map(hcardHTML).join("");
 
-      $("listTitle").textContent = filtering ? "ফলাফল" : "সব অ্যাপ";
-      $("resultsLine").textContent = `${bn(list.length)}টি অ্যাপ`;
+      $("listTitle").textContent = filtering ? "Results" : "All apps";
+      $("resultsLine").textContent = `${bn(list.length)} ${list.length === 1 ? "app" : "apps"}`;
       appGrid.innerHTML = list.length ? list.map(app => {
         const bits = [escapeHTML(app.category) + " · v" + escapeHTML(app.version)];
         if (app.ratingCount > 0) bits.push(miniRating(app));
@@ -420,10 +477,10 @@
           <div>
             <b>${escapeHTML(app.name)}</b>
             <small>${escapeHTML(app.developer)}</small>
-            <small>${bits.join(" · ")}</small>
+            <small>${bits.join(" · ")}${app.downloadUrl && getInstalled(app.id) ? '<span class="tag-inst">Installed</span>' : ""}</small>
           </div>
         </button>`;
-      }).join("") : '<div class="state">কোনো অ্যাপ পাওয়া যায়নি।</div>';
+      }).join("") : '<div class="state">No apps found.</div>';
     }
 
     function listSection(title, items) {
@@ -441,10 +498,10 @@
 
       let html = "";
       if (same.length) {
-        html += `<div class="section"><h3>অনুরূপ অ্যাপ</h3><div class="hrow">${same.map(hcardHTML).join("")}</div></div>`;
+        html += `<div class="section"><h3>Similar apps</h3><div class="hrow">${same.map(hcardHTML).join("")}</div></div>`;
       }
       if (more.length) {
-        html += `<div class="section"><h3>${same.length ? "আপনার আরও ভালো লাগতে পারে" : "আরও অ্যাপ দেখুন"}</h3><div class="hrow">${more.map(hcardHTML).join("")}</div></div>`;
+        html += `<div class="section"><h3>${same.length ? "You might also like" : "Explore more apps"}</h3><div class="hrow">${more.map(hcardHTML).join("")}</div></div>`;
       }
       return html;
     }
@@ -453,14 +510,6 @@
     function showDetails(id) {
       const app = allApps.find(item => Number(item.id) === Number(id));
       if (!app) return;
-
-      // One main button: Install when there is an APK, otherwise Open
-      const buttons = [
-        app.downloadUrl ? `<a class="main-action" id="installLink" href="${escapeHTML(app.downloadUrl)}"
-          rel="noopener noreferrer" onclick="startDownload(${Number(app.id)})">Install</a>` : "",
-        app.appUrl ? `<a class="${app.downloadUrl ? "side-action" : "main-action"}" href="${escapeHTML(app.appUrl)}"
-          target="_blank" rel="noopener noreferrer">${app.downloadUrl ? "ওয়েবে খুলুন" : "Open"}</a>` : ""
-      ].join("");
 
       $("modalBody").innerHTML = `
         <div class="head">
@@ -473,30 +522,30 @@
         </div>
         <div class="facts">
           <div id="factRating">${ratingFact(app)}</div>
-          ${app.downloadUrl && app.downloads !== null ? `<div><b id="downloadCount" data-id="${Number(app.id)}">${bn(app.downloads)}</b><span>ডাউনলোড</span></div>` : ""}
-          <div><b>${escapeHTML(app.version)}</b><span>ভার্সন</span></div>
-          ${app.updatedAt ? `<div><b>${escapeHTML(app.updatedAt)}</b><span>আপডেট</span></div>` : ""}
+          ${app.downloadUrl && app.downloads !== null ? `<div><b id="downloadCount" data-id="${Number(app.id)}">${bn(app.downloads)}</b><span>Downloads</span></div>` : ""}
+          <div><b>${escapeHTML(app.version)}</b><span>Version</span></div>
+          ${app.updatedAt ? `<div><b>${escapeHTML(app.updatedAt)}</b><span>Updated</span></div>` : ""}
         </div>
-        <div class="actions">${buttons || "<p>এই অ্যাপের কোনো লিংক যোগ করা হয়নি।</p>"}</div>
+        <div id="actionsBox" data-id="${Number(app.id)}">${actionsHTML(app)}</div>
         ${app.downloadUrl ? `
           <details class="guide" id="installGuide">
-            <summary>কীভাবে ইনস্টল করবেন?</summary>
+            <summary>How to install?</summary>
             <ol>
-              <li><b>Install</b> চাপলে APK ফাইল ডাউনলোড হবে।</li>
-              <li>ব্রাউজার সতর্ক করলে, অ্যাপটির উৎসে আস্থা থাকলে <b>Download anyway</b> চাপুন।</li>
-              <li>ডাউনলোড শেষে ফাইলটি খুলুন।</li>
-              <li>অনুমতি চাইলে <b>Allow from this source</b> চালু করে ফিরে আসুন।</li>
-              <li><b>Install</b> বা <b>Update</b> চাপুন।</li>
+              <li>Tap <b>Install</b> and the APK file will download.</li>
+              <li>If your browser shows a warning and you trust this app, tap <b>Download anyway</b>.</li>
+              <li>When the download finishes, open the file.</li>
+              <li>If asked, turn on <b>Allow from this source</b>, then go back.</li>
+              <li>Tap <b>Install</b> or <b>Update</b>.</li>
             </ol>
-            <p>ফোনভেদে লেখাগুলো একটু আলাদা হতে পারে।</p>
+            <p>Wording may differ slightly on different phones.</p>
           </details>` : ""}
-        ${app.screenshots.length ? `<div class="section"><h3>স্ক্রিনশট</h3><div class="shots">
+        ${app.screenshots.length ? `<div class="section"><h3>Screenshots</h3><div class="shots">
           ${app.screenshots.map(url => `<button onclick="showImage(this)"><img src="${escapeHTML(url)}" alt="App screenshot" loading="lazy"></button>`).join("")}
         </div></div>` : ""}
-        <div class="section"><h3>অ্যাপ সম্পর্কে</h3><p>${escapeHTML(app.description)}</p></div>
-        ${listSection("অ্যাপের ফিচার", app.features)}
-        ${listSection("ব্যবহারের নিয়ম", app.instructions)}
-        <div class="section" id="reviewsSection"><h3>রেটিং ও রিভিউ</h3><div id="reviewsBox"><div class="muted-note">লোড হচ্ছে...</div></div></div>
+        <div class="section"><h3>About this app</h3><p>${escapeHTML(app.description)}</p></div>
+        ${listSection("Features", app.features)}
+        ${listSection("How to use", app.instructions)}
+        <div class="section" id="reviewsSection"><h3>Ratings and reviews</h3><div id="reviewsBox"><div class="muted-note">Loading...</div></div></div>
         ${similarSections(app)}
       `;
 
@@ -510,15 +559,20 @@
 
     function ratingFact(app) {
       return app.ratingCount > 0
-        ? `<b>${bnRate(app.ratingAvg)} ★</b><span>${bn(app.ratingCount)}টি রিভিউ</span>`
-        : `<b>নতুন</b><span>রেটিং নেই</span>`;
+        ? `<b>${bnRate(app.ratingAvg)} ★</b><span>${bn(app.ratingCount)} ${app.ratingCount === 1 ? "review" : "reviews"}</span>`
+        : `<b>New</b><span>No ratings</span>`;
     }
 
     // The link itself downloads the file; this shows the guide
     function startDownload(id) {
       const app = allApps.find(item => Number(item.id) === Number(id));
       if (app && app.downloads !== null) countDownload(app);
-      showToast("ডাউনলোড শুরু হচ্ছে...");
+      if (app) {
+        setInstalled(app);
+        // wait so the browser can start the download before the button changes
+        setTimeout(() => { refreshActions(app); renderApps(); }, 700);
+      }
+      showToast("Download starting...");
       const guide = $("installGuide");
       if (guide) guide.open = true;
     }
@@ -544,7 +598,7 @@
         console.error("Reviews error:", error);
         if (Number(reviewState.appId) !== Number(app.id)) return;
         const box = $("reviewsBox");
-        if (box) box.innerHTML = `<div class="muted-note">রিভিউ লোড করা যায়নি।<button onclick="loadReviews(allApps.find(a=>Number(a.id)===${Number(app.id)}))">আবার চেষ্টা করুন</button></div>`;
+        if (box) box.innerHTML = `<div class="muted-note">Could not load reviews.<button onclick="loadReviews(allApps.find(a=>Number(a.id)===${Number(app.id)}))">Try again</button></div>`;
       }
     }
 
@@ -576,40 +630,40 @@
       }).join("");
 
       const pickStars = [1, 2, 3, 4, 5].map(n =>
-        `<button type="button" class="${n <= reviewState.pick ? "on" : ""}" onclick="pickStar(${n})" aria-label="${bn(n)} স্টার">★</button>`).join("");
+        `<button type="button" class="${n <= reviewState.pick ? "on" : ""}" onclick="pickStar(${n})" aria-label="${bn(n)} star${n === 1 ? "" : "s"}">★</button>`).join("");
 
       box.innerHTML = `
         <div class="overview">
           <div class="big-score">
             <strong>${total ? bnRate(summary.avg) : "—"}</strong>
             ${starsHTML(summary.avg)}
-            <small>${bn(total)}টি রিভিউ</small>
+            <small>${bn(total)} ${total === 1 ? "review" : "reviews"}</small>
           </div>
           <div class="bars">${bars}</div>
         </div>
 
         <div class="write">
-          <h4>${mine ? "আপনার রিভিউ বদলান" : "এই অ্যাপটি রেটিং দিন"}</h4>
+          <h4>${mine ? "Edit your review" : "Rate this app"}</h4>
           <div class="pick" id="starPick">${pickStars}</div>
-          <input id="rvName" type="text" maxlength="40" placeholder="আপনার নাম" value="${escapeHTML(mine ? mine.name : savedName)}">
-          <textarea id="rvText" maxlength="500" placeholder="অ্যাপটি সম্পর্কে আপনার মতামত লিখুন (ঐচ্ছিক)">${escapeHTML(mine ? mine.comment : "")}</textarea>
+          <input id="rvName" type="text" maxlength="40" placeholder="Your name" value="${escapeHTML(mine ? mine.name : savedName)}">
+          <textarea id="rvText" maxlength="500" placeholder="Write your thoughts about this app (optional)">${escapeHTML(mine ? mine.comment : "")}</textarea>
           <div class="row">
-            <button class="submit" id="rvSubmit" onclick="submitReview(${Number(app.id)})">${mine ? "আপডেট করুন" : "রিভিউ দিন"}</button>
-            ${mine ? `<button class="linkbtn" onclick="deleteReview(${Number(app.id)})">মুছে ফেলুন</button>` : ""}
+            <button class="submit" id="rvSubmit" onclick="submitReview(${Number(app.id)})">${mine ? "Update" : "Submit review"}</button>
+            ${mine ? `<button class="linkbtn" onclick="deleteReview(${Number(app.id)})">Delete</button>` : ""}
           </div>
         </div>
 
         <div style="margin-top:10px">
-          ${reviews.length ? reviews.map(reviewHTML).join("") : '<div class="muted-note">এখনো কোনো রিভিউ নেই। প্রথম রিভিউটি আপনি দিন!</div>'}
+          ${reviews.length ? reviews.map(reviewHTML).join("") : '<div class="muted-note">No reviews yet. Be the first to write one!</div>'}
         </div>`;
     }
 
     function reviewHTML(item) {
-      const name = String(item.name || "অজ্ঞাত");
+      const name = String(item.name || "Anonymous");
       return `<div class="review">
         <div class="rv-head">
           <div class="avatar">${escapeHTML(Array.from(name)[0] || "?")}</div>
-          <b>${escapeHTML(name)}</b>${item.mine ? '<span class="you">আপনি</span>' : ""}
+          <b>${escapeHTML(name)}</b>${item.mine ? '<span class="you">You</span>' : ""}
         </div>
         <div class="rv-meta">${starsHTML(item.rating)}<small>${escapeHTML(formatDate(item.updated_at || item.created_at))}</small></div>
         ${item.comment ? `<p>${escapeHTML(item.comment)}</p>` : ""}
@@ -624,7 +678,7 @@
     async function submitReview(id) {
       const app = allApps.find(item => Number(item.id) === Number(id));
       if (!app) return;
-      if (!reviewState.pick) { showToast("আগে স্টার বেছে নিন।"); return; }
+      if (!reviewState.pick) { showToast("Please select a star rating first."); return; }
 
       const name = $("rvName").value.trim();
       const comment = $("rvText").value.trim();
@@ -640,25 +694,25 @@
         const data = await response.json().catch(() => ({}));
         if (!response.ok || data.success !== true) throw new Error(data.error || "failed");
         try { if (name) localStorage.setItem("mumin_reviewer_name", name); } catch (error) {}
-        showToast("ধন্যবাদ! আপনার রিভিউ সেভ হয়েছে।");
+        showToast("Thanks! Your review has been saved.");
         await loadReviews(app);
       } catch (error) {
         console.error("Submit review error:", error);
-        showToast("রিভিউ পাঠানো যায়নি। পরে আবার চেষ্টা করুন।");
+        showToast("Could not submit your review. Please try again later.");
         button.disabled = false;
       }
     }
 
     async function deleteReview(id) {
       const app = allApps.find(item => Number(item.id) === Number(id));
-      if (!app || !confirm("আপনার রিভিউ মুছে ফেলবেন?")) return;
+      if (!app || !confirm("Delete your review?")) return;
       try {
         const response = await fetch(`${API_URL}/${Number(app.id)}/reviews?device=${encodeURIComponent(deviceId())}`, { method: "DELETE" });
         if (!response.ok) throw new Error("failed");
-        showToast("রিভিউ মুছে ফেলা হয়েছে।");
+        showToast("Your review has been deleted.");
         await loadReviews(app);
       } catch (error) {
-        showToast("মুছতে পারিনি। আবার চেষ্টা করুন।");
+        showToast("Could not delete. Please try again.");
       }
     }
 
@@ -712,7 +766,7 @@
 
     window.addEventListener("appinstalled", () => {
       $("storeInstall").hidden = true;
-      showToast("Mumin App Store ইনস্টল হয়েছে!");
+      showToast("Mumin App Store installed!");
     });
 
     if ("serviceWorker" in navigator) {
