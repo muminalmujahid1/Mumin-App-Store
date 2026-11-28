@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#071a2b">
-  <meta name="description" content="Mumin App Store - দরকারি অ্যাপ এক জায়গায়।">
+  <meta name="description" content="Mumin App Store - দরকারি অ্যাপ এক জায়গায়।">
   <meta name="google-site-verification" content="OuyxvgQ2g279YYz9v4QRrTdpvCcr6EDrU5EYn1Ju10I" />
   <title>Mumin App Store</title>
 
@@ -17,14 +17,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
-    :root { --teal:#0d9c8a; --teal-dark:#087d6e; --navy:#071a2b; --text:#1f2933; --muted:#5f6b76; --line:#e6eaee; --soft:#f1f4f6; }
+    :root { --teal:#0d9c8a; --teal-dark:#087d6e; --navy:#071a2b; --text:#1f2933; --muted:#5f6b76; --line:#e6eaee; --soft:#f1f4f6; --star:#f5a623; }
     * { box-sizing:border-box; margin:0; padding:0; }
     body { font-family:'Hind Siliguri','Inter',sans-serif; background:#fff; color:var(--text); min-height:100vh; }
-    button, input { font:inherit; color:inherit; }
+    button, input, textarea { font:inherit; color:inherit; }
     button { cursor:pointer; background:none; border:0; }
     [hidden] { display:none !important; }
     .wrap { max-width:1080px; margin:auto; padding:0 16px; }
 
+    /* Header */
     header { position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--line); }
     .bar { display:flex; align-items:center; gap:10px; padding-top:10px; }
     .bar img { width:38px; height:38px; border-radius:10px; object-fit:cover; }
@@ -35,12 +36,34 @@
     .search input { width:100%; background:var(--soft); border:1px solid transparent; border-radius:28px; padding:12px 20px; font-size:15px; outline:none; }
     .search input:focus { background:#fff; border-color:var(--teal); }
     .chips { display:flex; gap:8px; overflow-x:auto; padding-bottom:11px; scrollbar-width:none; }
+    .chips::-webkit-scrollbar { display:none; }
     .chip { flex:0 0 auto; border:1px solid var(--line); border-radius:9px; padding:6px 14px; font-size:13px; color:var(--muted); }
     .chip.active { background:#dcf4f0; border-color:#dcf4f0; color:var(--teal-dark); font-weight:700; }
 
     main.wrap { padding-top:20px; padding-bottom:40px; min-height:65vh; }
     h1 { font-size:20px; color:var(--navy); }
     .results-line { font-size:13px; color:var(--muted); margin-bottom:10px; }
+
+    /* Stars */
+    .stars { display:inline-block; font-size:14px; letter-spacing:1px; line-height:1;
+      background:linear-gradient(90deg,var(--star) var(--p,0%),#d5dbe0 var(--p,0%));
+      -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
+    .rate-mini { display:inline-flex; align-items:center; gap:3px; }
+
+    /* Horizontal sections */
+    .block { margin-bottom:26px; }
+    .block-title { display:flex; align-items:center; justify-content:space-between; margin:6px 0 10px; }
+    .block-title h2 { font-size:18px; color:var(--navy); }
+    .hrow { display:flex; gap:14px; overflow-x:auto; padding:2px 2px 8px; scrollbar-width:none; }
+    .hrow::-webkit-scrollbar { display:none; }
+    .hcard { flex:0 0 108px; text-align:left; min-width:0; }
+    .hcard img { width:96px; height:96px; border-radius:22px; object-fit:cover; background:var(--soft); border:1px solid var(--line); display:block; }
+    .hcard b { display:block; margin-top:7px; font-size:13.5px; line-height:1.35; color:var(--text);
+      display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .hcard small { display:block; font-size:12px; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .hcard:hover img { box-shadow:0 4px 14px rgba(7,26,43,.15); }
+
+    /* List */
     .app-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:4px 18px; }
     .app-row { display:flex; align-items:center; gap:14px; width:100%; text-align:left; padding:11px 8px; border-radius:16px; min-width:0; }
     .app-row:hover { background:var(--soft); }
@@ -50,9 +73,13 @@
     .app-row small { display:block; font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .state { grid-column:1/-1; text-align:center; color:var(--muted); padding:45px 15px; }
     .state button { margin-top:14px; background:var(--teal); color:#fff; border-radius:9px; padding:9px 18px; }
+    .skeleton { display:flex; align-items:center; gap:14px; padding:11px 8px; }
+    .skeleton i { width:64px; height:64px; border-radius:16px; background:var(--soft); }
+    .skeleton span { flex:1; height:36px; border-radius:8px; background:var(--soft); }
 
     footer { border-top:1px solid var(--line); padding:22px 0 30px; text-align:center; font-size:12.5px; color:var(--muted); }
 
+    /* Detail sheet */
     .modal { display:none; position:fixed; inset:0; z-index:100; background:rgba(5,18,30,.55); align-items:center; justify-content:center; }
     .modal.show { display:flex; }
     .sheet { background:#fff; width:100%; max-width:700px; max-height:92vh; overflow-y:auto; border-radius:18px; padding:0 22px 30px; }
@@ -86,6 +113,45 @@
     .guide summary { cursor:pointer; font-weight:600; font-size:14px; }
     .guide ol { padding-left:20px; margin-top:7px; }
     .guide li, .guide p { font-size:13.5px; line-height:1.8; color:var(--muted); }
+
+    /* Ratings & reviews */
+    .overview { display:flex; gap:22px; align-items:center; margin:8px 0 6px; }
+    .big-score { text-align:center; flex:0 0 auto; min-width:92px; }
+    .big-score strong { display:block; font-size:46px; line-height:1.05; color:var(--navy); font-weight:600; }
+    .big-score .stars { font-size:15px; margin:4px 0 3px; }
+    .big-score small { display:block; font-size:12px; color:var(--muted); }
+    .bars { flex:1; min-width:0; }
+    .bar-line { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); line-height:1.5; }
+    .bar-line em { font-style:normal; width:10px; text-align:right; }
+    .bar-line .track { flex:1; height:8px; background:var(--soft); border-radius:5px; overflow:hidden; }
+    .bar-line .fill { display:block; height:100%; background:var(--teal); border-radius:5px; }
+    .write { margin-top:18px; border:1px solid var(--line); border-radius:14px; padding:14px; }
+    .write h4 { font-size:15px; color:var(--navy); margin-bottom:6px; }
+    .pick { display:flex; gap:4px; margin:4px 0 10px; }
+    .pick button { font-size:34px; line-height:1; color:#d5dbe0; padding:0 3px; transition:transform .1s; }
+    .pick button.on { color:var(--star); }
+    .pick button:hover { transform:scale(1.12); }
+    .write input, .write textarea { width:100%; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:14px; outline:none; background:#fff; margin-bottom:8px; }
+    .write textarea { resize:vertical; min-height:84px; }
+    .write input:focus, .write textarea:focus { border-color:var(--teal); }
+    .write .row { display:flex; gap:8px; align-items:center; }
+    .submit { background:var(--teal); color:#fff; border-radius:9px; padding:10px 20px; font-weight:700; font-size:14px; }
+    .submit:hover { background:var(--teal-dark); }
+    .submit:disabled { opacity:.6; cursor:default; }
+    .linkbtn { color:#c0392b; font-size:13px; padding:6px 8px; }
+    .counter { margin-left:auto; font-size:12px; color:var(--muted); }
+    .review { padding:14px 0; border-bottom:1px solid var(--line); }
+    .review:last-child { border-bottom:0; }
+    .rv-head { display:flex; align-items:center; gap:10px; }
+    .avatar { width:34px; height:34px; border-radius:50%; background:var(--teal); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0; }
+    .rv-head b { font-size:14px; color:var(--text); }
+    .rv-meta { display:flex; align-items:center; gap:8px; margin:6px 0 3px; }
+    .rv-meta small { font-size:12px; color:var(--muted); }
+    .review p { font-size:14px; line-height:1.7; color:var(--text); white-space:pre-line; overflow-wrap:anywhere; }
+    .you { font-size:11px; background:#dcf4f0; color:var(--teal-dark); border-radius:6px; padding:1px 7px; font-weight:600; }
+    .muted-note { font-size:13.5px; color:var(--muted); padding:14px 0; }
+    .muted-note button { color:var(--teal-dark); font-weight:700; margin-left:6px; }
+
     .viewer { display:none; position:fixed; inset:0; z-index:150; background:rgba(0,0,0,.92); align-items:center; justify-content:center; padding:15px; }
     .viewer.show { display:flex; }
     .viewer img { max-width:100%; max-height:100%; }
@@ -93,6 +159,7 @@
     .toast.show { opacity:1; }
     @media (max-width:700px) {
       .sheet { max-width:none; max-height:none; height:100%; border-radius:0; padding:0 17px 35px; }
+      .overview { gap:14px; }
     }
   </style>
 </head>
@@ -113,7 +180,11 @@
   </header>
 
   <main class="wrap">
-    <h1>অ্যাপসমূহ</h1>
+    <div id="popularBlock" class="block" hidden>
+      <div class="block-title"><h2>জনপ্রিয় অ্যাপ</h2></div>
+      <div class="hrow" id="popularRow"></div>
+    </div>
+    <h1 id="listTitle">অ্যাপসমূহ</h1>
     <div class="results-line" id="resultsLine"></div>
     <div class="app-grid" id="appGrid"></div>
   </main>
@@ -143,18 +214,14 @@
     const appGrid = $("appGrid");
     const searchInput = $("searchInput");
     const modal = $("appModal");
+    const bn = n => Number(n || 0).toLocaleString("bn-BD");
+    const bnRate = n => Number(n || 0).toLocaleString("bn-BD", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
     $("year").textContent = new Date().getFullYear();
 
     function escapeHTML(value) {
       return String(value ?? "").replace(/[&<>"']/g, function(char) {
-        return {
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#039;"
-        }[char];
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[char];
       });
     }
 
@@ -162,9 +229,7 @@
       if (!String(value || "").trim()) return "";
       try {
         const url = new URL(String(value || ""), window.location.href);
-        if (url.protocol === "http:" || url.protocol === "https:") {
-          return url.href;
-        }
+        if (url.protocol === "http:" || url.protocol === "https:") return url.href;
       } catch (error) {}
       return "";
     }
@@ -172,21 +237,18 @@
     function parseList(value) {
       if (Array.isArray(value)) return value.map(String).filter(Boolean);
       if (!value) return [];
-
       if (typeof value === "string") {
         try {
           const parsed = JSON.parse(value);
           if (Array.isArray(parsed)) return parsed.map(String).filter(Boolean);
         } catch (error) {}
-
         return value.split(/\r?\n/).map(item => item.trim()).filter(Boolean);
       }
-
       return [];
     }
 
     function showToast(message) {
-      const toast = document.getElementById("toast");
+      const toast = $("toast");
       toast.textContent = message;
       toast.classList.add("show");
       setTimeout(() => toast.classList.remove("show"), 2600);
@@ -216,10 +278,35 @@
         developer: app.developer || "Mumin App Store",
         screenshots: parseList(app.screenshots).map(safeURL).filter(Boolean),
         features: parseList(app.features),
-        instructions: parseList(app.instructions)
+        instructions: parseList(app.instructions),
+        ratingAvg: Number(app.rating_avg) || 0,
+        ratingCount: Number(app.rating_count) || 0
       };
     }
 
+    /* ---------- Stars ---------- */
+    function starsHTML(avg) {
+      const p = Math.max(0, Math.min(100, (Number(avg) || 0) / 5 * 100));
+      return `<span class="stars" style="--p:${p}%" aria-hidden="true">★★★★★</span>`;
+    }
+
+    /* ---------- Device id (one review per device) ---------- */
+    function deviceId() {
+      try {
+        let id = localStorage.getItem("mumin_device_id");
+        if (!id) {
+          id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+            : "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+          localStorage.setItem("mumin_device_id", id);
+        }
+        return id;
+      } catch (error) {
+        window.__tmpDevice = window.__tmpDevice || ("t" + Math.random().toString(36).slice(2, 14));
+        return window.__tmpDevice;
+      }
+    }
+
+    /* ---------- Downloads ---------- */
     // Each browser is counted once per app
     const counting = new Set();
 
@@ -236,14 +323,19 @@
         app.downloads += 1;
         renderApps();
         const box = $("downloadCount");
-        if (box && Number(box.dataset.id) === Number(app.id)) box.textContent = app.downloads.toLocaleString("bn-BD");
+        if (box && Number(box.dataset.id) === Number(app.id)) box.textContent = bn(app.downloads);
       } catch (error) {
         counting.delete(app.id);
       }
     }
 
+    /* ---------- Load ---------- */
+    function showSkeleton() {
+      appGrid.innerHTML = Array.from({ length: 6 }, () => '<div class="skeleton"><i></i><span></span></div>').join("");
+    }
+
     async function loadApps() {
-      appGrid.innerHTML = '<div class="state">অ্যাপ লোড হচ্ছে...</div>';
+      showSkeleton();
       try {
         const response = await fetch(API_URL, { headers: { "Accept": "application/json" }, cache: "no-store" });
         if (!response.ok) throw new Error("API response error: " + response.status);
@@ -259,6 +351,7 @@
       } catch (error) {
         console.error("Mumin App Store error:", error);
         $("resultsLine").textContent = "";
+        $("popularBlock").hidden = true;
         appGrid.innerHTML = '<div class="state">অ্যাপ লোড করা যায়নি। ইন্টারনেট সংযোগ দেখুন।<br><button onclick="loadApps()">আবার চেষ্টা করুন</button></div>';
       }
     }
@@ -283,23 +376,54 @@
         onerror="this.onerror=null;this.src='${FALLBACK_ICON}'">`;
     }
 
+    function miniRating(app) {
+      return app.ratingCount > 0 ? `${bnRate(app.ratingAvg)} ★` : "";
+    }
+
+    function hcardHTML(app) {
+      const meta = miniRating(app) || escapeHTML(app.category);
+      return `<button class="hcard" onclick="showDetails(${Number(app.id)})">
+        ${iconTag(app)}
+        <b>${escapeHTML(app.name)}</b>
+        <small>${meta}</small>
+      </button>`;
+    }
+
+    function popularApps() {
+      return allApps
+        .filter(app => app.downloads !== null && app.downloads > 0)
+        .sort((a, b) => b.downloads - a.downloads)
+        .slice(0, 10);
+    }
+
     function renderApps() {
       const term = searchInput.value.trim().toLowerCase();
+      const filtering = term !== "" || selectedCategory !== "all";
       const list = allApps.filter(app =>
         (selectedCategory === "all" || app.category === selectedCategory) &&
         [app.name, app.description, app.category, app.developer].join(" ").toLowerCase().includes(term));
 
-      $("resultsLine").textContent = `${list.length.toLocaleString("bn-BD")}টি অ্যাপ`;
-      appGrid.innerHTML = list.length ? list.map(app => `
+      // Popular row: only on the plain home view
+      const popular = filtering ? [] : popularApps();
+      $("popularBlock").hidden = popular.length < 3;
+      if (popular.length >= 3) $("popularRow").innerHTML = popular.map(hcardHTML).join("");
+
+      $("listTitle").textContent = filtering ? "ফলাফল" : "সব অ্যাপ";
+      $("resultsLine").textContent = `${bn(list.length)}টি অ্যাপ`;
+      appGrid.innerHTML = list.length ? list.map(app => {
+        const bits = [escapeHTML(app.category) + " · v" + escapeHTML(app.version)];
+        if (app.ratingCount > 0) bits.push(miniRating(app));
+        if (app.downloadUrl && app.downloads !== null) bits.push("⬇ " + bn(app.downloads));
+        return `
         <button class="app-row" onclick="showDetails(${Number(app.id)})">
           ${iconTag(app)}
           <div>
             <b>${escapeHTML(app.name)}</b>
             <small>${escapeHTML(app.developer)}</small>
-            <small>${escapeHTML(app.category)} · v${escapeHTML(app.version)}${app.downloadUrl && app.downloads !== null ? ` · ⬇ ${app.downloads.toLocaleString("bn-BD")}` : ""}</small>
+            <small>${bits.join(" · ")}</small>
           </div>
-        </button>
-      `).join("") : '<div class="state">কোনো অ্যাপ পাওয়া যায়নি।</div>';
+        </button>`;
+      }).join("") : '<div class="state">কোনো অ্যাপ পাওয়া যায়নি।</div>';
     }
 
     function listSection(title, items) {
@@ -307,10 +431,28 @@
         <ul>${items.map(item => `<li>${escapeHTML(item)}</li>`).join("")}</ul></div>` : "";
     }
 
+    /* ---------- Similar apps ---------- */
+    function similarSections(app) {
+      const others = allApps.filter(item => Number(item.id) !== Number(app.id));
+      const byPop = (a, b) => (b.downloads || 0) - (a.downloads || 0) || b.ratingAvg - a.ratingAvg;
+      const same = others.filter(item => item.category === app.category).sort(byPop).slice(0, 10);
+      const sameIds = new Set(same.map(item => Number(item.id)));
+      const more = others.filter(item => !sameIds.has(Number(item.id))).sort(byPop).slice(0, 10);
+
+      let html = "";
+      if (same.length) {
+        html += `<div class="section"><h3>অনুরূপ অ্যাপ</h3><div class="hrow">${same.map(hcardHTML).join("")}</div></div>`;
+      }
+      if (more.length) {
+        html += `<div class="section"><h3>${same.length ? "আপনার আরও ভালো লাগতে পারে" : "আরও অ্যাপ দেখুন"}</h3><div class="hrow">${more.map(hcardHTML).join("")}</div></div>`;
+      }
+      return html;
+    }
+
+    /* ---------- Details ---------- */
     function showDetails(id) {
       const app = allApps.find(item => Number(item.id) === Number(id));
       if (!app) return;
-
 
       // One main button: Install when there is an APK, otherwise Open
       const buttons = [
@@ -330,8 +472,9 @@
           </div>
         </div>
         <div class="facts">
+          <div id="factRating">${ratingFact(app)}</div>
+          ${app.downloadUrl && app.downloads !== null ? `<div><b id="downloadCount" data-id="${Number(app.id)}">${bn(app.downloads)}</b><span>ডাউনলোড</span></div>` : ""}
           <div><b>${escapeHTML(app.version)}</b><span>ভার্সন</span></div>
-          ${app.downloadUrl && app.downloads !== null ? `<div><b id="downloadCount" data-id="${Number(app.id)}">${app.downloads.toLocaleString("bn-BD")}</b><span>ডাউনলোড</span></div>` : ""}
           ${app.updatedAt ? `<div><b>${escapeHTML(app.updatedAt)}</b><span>আপডেট</span></div>` : ""}
         </div>
         <div class="actions">${buttons || "<p>এই অ্যাপের কোনো লিংক যোগ করা হয়নি।</p>"}</div>
@@ -353,12 +496,22 @@
         <div class="section"><h3>অ্যাপ সম্পর্কে</h3><p>${escapeHTML(app.description)}</p></div>
         ${listSection("অ্যাপের ফিচার", app.features)}
         ${listSection("ব্যবহারের নিয়ম", app.instructions)}
+        <div class="section" id="reviewsSection"><h3>রেটিং ও রিভিউ</h3><div id="reviewsBox"><div class="muted-note">লোড হচ্ছে...</div></div></div>
+        ${similarSections(app)}
       `;
 
       if (!modal.classList.contains("show")) history.pushState({ appOpen: true }, "");
       modal.classList.add("show");
       $("sheet").scrollTop = 0;
       document.body.style.overflow = "hidden";
+
+      loadReviews(app);
+    }
+
+    function ratingFact(app) {
+      return app.ratingCount > 0
+        ? `<b>${bnRate(app.ratingAvg)} ★</b><span>${bn(app.ratingCount)}টি রিভিউ</span>`
+        : `<b>নতুন</b><span>রেটিং নেই</span>`;
     }
 
     // The link itself downloads the file; this shows the guide
@@ -366,9 +519,150 @@
       const app = allApps.find(item => Number(item.id) === Number(id));
       if (app && app.downloads !== null) countDownload(app);
       showToast("ডাউনলোড শুরু হচ্ছে...");
-      $("installGuide").open = true;
+      const guide = $("installGuide");
+      if (guide) guide.open = true;
     }
 
+    /* ---------- Reviews ---------- */
+    let reviewState = { appId: null, data: null, pick: 0 };
+
+    async function loadReviews(app) {
+      reviewState = { appId: app.id, data: null, pick: 0 };
+      try {
+        const response = await fetch(`${API_URL}/${Number(app.id)}/reviews?device=${encodeURIComponent(deviceId())}`,
+          { headers: { "Accept": "application/json" }, cache: "no-store" });
+        if (!response.ok) throw new Error("reviews " + response.status);
+        const data = await response.json();
+        if (data.success !== true) throw new Error("bad response");
+        if (Number(reviewState.appId) !== Number(app.id)) return; // user moved to another app
+        reviewState.data = data;
+        const mine = (data.reviews || []).find(item => item.mine);
+        if (mine) reviewState.pick = Number(mine.rating) || 0;
+        syncSummary(app, data.summary);
+        renderReviews(app);
+      } catch (error) {
+        console.error("Reviews error:", error);
+        if (Number(reviewState.appId) !== Number(app.id)) return;
+        const box = $("reviewsBox");
+        if (box) box.innerHTML = `<div class="muted-note">রিভিউ লোড করা যায়নি।<button onclick="loadReviews(allApps.find(a=>Number(a.id)===${Number(app.id)}))">আবার চেষ্টা করুন</button></div>`;
+      }
+    }
+
+    function syncSummary(app, summary) {
+      if (!summary) return;
+      app.ratingAvg = Number(summary.avg) || 0;
+      app.ratingCount = Number(summary.count) || 0;
+      const fact = $("factRating");
+      if (fact) fact.innerHTML = ratingFact(app);
+      renderApps();
+    }
+
+    function renderReviews(app) {
+      const box = $("reviewsBox");
+      if (!box || !reviewState.data) return;
+      const data = reviewState.data;
+      const summary = data.summary || { avg: 0, count: 0, dist: {} };
+      const total = Number(summary.count) || 0;
+      const dist = summary.dist || {};
+      const reviews = Array.isArray(data.reviews) ? data.reviews : [];
+      const mine = reviews.find(item => item.mine);
+      let savedName = "";
+      try { savedName = localStorage.getItem("mumin_reviewer_name") || ""; } catch (error) {}
+
+      const bars = [5, 4, 3, 2, 1].map(star => {
+        const count = Number(dist[star]) || 0;
+        const width = total ? (count / total * 100) : 0;
+        return `<div class="bar-line"><em>${bn(star)}</em><span class="track"><span class="fill" style="width:${width}%"></span></span></div>`;
+      }).join("");
+
+      const pickStars = [1, 2, 3, 4, 5].map(n =>
+        `<button type="button" class="${n <= reviewState.pick ? "on" : ""}" onclick="pickStar(${n})" aria-label="${bn(n)} স্টার">★</button>`).join("");
+
+      box.innerHTML = `
+        <div class="overview">
+          <div class="big-score">
+            <strong>${total ? bnRate(summary.avg) : "—"}</strong>
+            ${starsHTML(summary.avg)}
+            <small>${bn(total)}টি রিভিউ</small>
+          </div>
+          <div class="bars">${bars}</div>
+        </div>
+
+        <div class="write">
+          <h4>${mine ? "আপনার রিভিউ বদলান" : "এই অ্যাপটি রেটিং দিন"}</h4>
+          <div class="pick" id="starPick">${pickStars}</div>
+          <input id="rvName" type="text" maxlength="40" placeholder="আপনার নাম" value="${escapeHTML(mine ? mine.name : savedName)}">
+          <textarea id="rvText" maxlength="500" placeholder="অ্যাপটি সম্পর্কে আপনার মতামত লিখুন (ঐচ্ছিক)">${escapeHTML(mine ? mine.comment : "")}</textarea>
+          <div class="row">
+            <button class="submit" id="rvSubmit" onclick="submitReview(${Number(app.id)})">${mine ? "আপডেট করুন" : "রিভিউ দিন"}</button>
+            ${mine ? `<button class="linkbtn" onclick="deleteReview(${Number(app.id)})">মুছে ফেলুন</button>` : ""}
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          ${reviews.length ? reviews.map(reviewHTML).join("") : '<div class="muted-note">এখনো কোনো রিভিউ নেই। প্রথম রিভিউটি আপনি দিন!</div>'}
+        </div>`;
+    }
+
+    function reviewHTML(item) {
+      const name = String(item.name || "অজ্ঞাত");
+      return `<div class="review">
+        <div class="rv-head">
+          <div class="avatar">${escapeHTML(Array.from(name)[0] || "?")}</div>
+          <b>${escapeHTML(name)}</b>${item.mine ? '<span class="you">আপনি</span>' : ""}
+        </div>
+        <div class="rv-meta">${starsHTML(item.rating)}<small>${escapeHTML(formatDate(item.updated_at || item.created_at))}</small></div>
+        ${item.comment ? `<p>${escapeHTML(item.comment)}</p>` : ""}
+      </div>`;
+    }
+
+    function pickStar(n) {
+      reviewState.pick = n;
+      document.querySelectorAll("#starPick button").forEach((btn, index) => btn.classList.toggle("on", index < n));
+    }
+
+    async function submitReview(id) {
+      const app = allApps.find(item => Number(item.id) === Number(id));
+      if (!app) return;
+      if (!reviewState.pick) { showToast("আগে স্টার বেছে নিন।"); return; }
+
+      const name = $("rvName").value.trim();
+      const comment = $("rvText").value.trim();
+      const button = $("rvSubmit");
+      button.disabled = true;
+
+      try {
+        const response = await fetch(`${API_URL}/${Number(app.id)}/reviews`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ device_id: deviceId(), name: name, rating: reviewState.pick, comment: comment })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.success !== true) throw new Error(data.error || "failed");
+        try { if (name) localStorage.setItem("mumin_reviewer_name", name); } catch (error) {}
+        showToast("ধন্যবাদ! আপনার রিভিউ সেভ হয়েছে।");
+        await loadReviews(app);
+      } catch (error) {
+        console.error("Submit review error:", error);
+        showToast("রিভিউ পাঠানো যায়নি। পরে আবার চেষ্টা করুন।");
+        button.disabled = false;
+      }
+    }
+
+    async function deleteReview(id) {
+      const app = allApps.find(item => Number(item.id) === Number(id));
+      if (!app || !confirm("আপনার রিভিউ মুছে ফেলবেন?")) return;
+      try {
+        const response = await fetch(`${API_URL}/${Number(app.id)}/reviews?device=${encodeURIComponent(deviceId())}`, { method: "DELETE" });
+        if (!response.ok) throw new Error("failed");
+        showToast("রিভিউ মুছে ফেলা হয়েছে।");
+        await loadReviews(app);
+      } catch (error) {
+        showToast("মুছতে পারিনি। আবার চেষ্টা করুন।");
+      }
+    }
+
+    /* ---------- Viewer / modal ---------- */
     function showImage(button) {
       $("viewerImage").src = button.querySelector("img").src;
       $("viewer").classList.add("show");
