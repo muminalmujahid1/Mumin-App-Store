@@ -529,15 +529,15 @@
         <div id="actionsBox" data-id="${Number(app.id)}">${actionsHTML(app)}</div>
         ${app.downloadUrl ? `
           <details class="guide" id="installGuide">
-            <summary>How to install?</summary>
+            <summary>কীভাবে ইনস্টল করবেন?</summary>
             <ol>
-              <li>Tap <b>Install</b> and the APK file will download.</li>
-              <li>If your browser shows a warning and you trust this app, tap <b>Download anyway</b>.</li>
-              <li>When the download finishes, open the file.</li>
-              <li>If asked, turn on <b>Allow from this source</b>, then go back.</li>
-              <li>Tap <b>Install</b> or <b>Update</b>.</li>
+              <li><b>Install</b> চাপলে APK ফাইল ডাউনলোড হবে।</li>
+              <li>ব্রাউজার সতর্ক করলে, অ্যাপটির উৎসে আস্থা থাকলে <b>Download anyway</b> চাপুন।</li>
+              <li>ডাউনলোড শেষে ফাইলটি খুলুন।</li>
+              <li>অনুমতি চাইলে <b>Allow from this source</b> চালু করে ফিরে আসুন।</li>
+              <li><b>Install</b> বা <b>Update</b> চাপুন।</li>
             </ol>
-            <p>Wording may differ slightly on different phones.</p>
+            <p>ফোনভেদে লেখাগুলো একটু আলাদা হতে পারে।</p>
           </details>` : ""}
         ${app.screenshots.length ? `<div class="section"><h3>Screenshots</h3><div class="shots">
           ${app.screenshots.map(url => `<button onclick="showImage(this)"><img src="${escapeHTML(url)}" alt="App screenshot" loading="lazy"></button>`).join("")}
