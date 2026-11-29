@@ -1,7 +1,7 @@
 {
-  "name": "APLIVO",
-  "short_name": "APLIVO",
-  "description": "APLIVO - Discover, install and enjoy the best apps, all in one place.",
+  "name": "APVILO",
+  "short_name": "APVILO",
+  "description": "APVILO - Discover, install and enjoy the best apps, all in one place.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

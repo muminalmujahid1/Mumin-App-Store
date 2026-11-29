@@ -1,4 +1,4 @@
-const CACHE = "aplivo-v1";
+const CACHE = "apvilo-v1";
 
 const FILES = [
   "./",

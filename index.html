@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- APLIVO | Internal ownership: Yumnela. All rights reserved. -->
+  <!-- APVILO | Internal ownership: Yumnela. All rights reserved. -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b1160">
-  <meta name="description" content="APLIVO - Discover, install and enjoy the best apps, all in one place.">
-  <meta name="application-name" content="APLIVO">
-  <meta name="apple-mobile-web-app-title" content="APLIVO">
+  <meta name="description" content="APVILO - Discover, install and enjoy the best apps, all in one place.">
+  <meta name="application-name" content="APVILO">
+  <meta name="apple-mobile-web-app-title" content="APVILO">
   <meta name="copyright" content="Yumnela">
-  <meta property="og:title" content="APLIVO">
+  <meta property="og:title" content="APVILO">
   <meta property="og:description" content="Discover, install and enjoy the best apps, all in one place.">
   <meta property="og:image" content="./assets/aplivo-logo.png">
   <meta name="google-site-verification" content="OuyxvgQ2g279YYz9v4QRrTdpvCcr6EDrU5EYn1Ju10I" />
-  <title>APLIVO</title>
+  <title>APVILO</title>
 
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/aplivo-logo.png">
@@ -42,7 +42,7 @@
     header { position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--line); }
     .bar { display:flex; align-items:center; gap:10px; padding-top:10px; }
     .logo-mark { width:46px; height:36px; overflow:hidden; flex-shrink:0; background:#fff; }
-    .logo-mark img { display:block; width:68px; height:68px; max-width:none; margin:-8px 0 0 -11px; }
+    .logo-mark img { display:block; width:66px; height:66px; max-width:none; margin:-8px 0 0 -11px; }
     .brand { font:800 19px Inter,sans-serif; letter-spacing:1.5px; flex:1; min-width:0; color:var(--navy); }
     #storeInstall { background:var(--blue); color:#fff; font-weight:700; font-size:13px; border-radius:18px; padding:8px 16px; white-space:nowrap; }
     #storeInstall:hover { background:var(--blue-dark); }
@@ -226,9 +226,9 @@
   <header>
     <div class="wrap">
       <div class="bar">
-        <div class="logo-mark"><img src="./assets/aplivo-logo.png" alt="APLIVO Logo"></div>
-        <div class="brand">APLIVO</div>
-        <button id="storeInstall" hidden>Install APLIVO</button>
+        <div class="logo-mark"><img src="./assets/aplivo-logo.png" alt="APVILO Logo"></div>
+        <div class="brand">APVILO</div>
+        <button id="storeInstall" hidden>Install APVILO</button>
       </div>
       <div class="search">
         <input id="searchInput" type="search" placeholder="Search apps..." aria-label="Search apps">
@@ -271,7 +271,7 @@
     const $ = id => document.getElementById(id);
 
     /* ---------- Android app (Capacitor) ----------
-       Inside the APLIVO Android app a native plugin (AppManager) can see which
+       Inside the APVILO Android app a native plugin (AppManager) can see which
        apps are on the phone, open them, uninstall them and install APK files.
        In a normal browser none of this is active and the store works as before. */
     const NativeStore = (function () {
@@ -397,7 +397,7 @@
         watchState();
       } catch (error) {
         showToast(error && error.code === "NEEDS_PERMISSION"
-          ? "Allow installs from APLIVO in the settings that just opened, then tap Install again."
+          ? "Allow installs from APVILO in the settings that just opened, then tap Install again."
           : "Could not download the app. Please try again.");
       } finally {
         delete progress[app.id];
@@ -484,7 +484,7 @@
         platform: app.platform || "web",
         version: app.version || "1.0.0",
         updatedAt: formatDate(app.updated_at || app.created_at),
-        developer: app.developer || "APLIVO",
+        developer: app.developer || "APVILO",
         screenshots: parseList(app.screenshots).map(safeURL).filter(Boolean),
         features: parseList(app.features),
         instructions: parseList(app.instructions),
@@ -636,7 +636,7 @@
         renderApps();
         initNative();
       } catch (error) {
-        console.error("APLIVO error:", error);
+        console.error("APVILO error:", error);
         $("resultsLine").textContent = "";
         $("popularBlock").hidden = true;
         $("featuredBlock").hidden = true;
@@ -1091,14 +1091,21 @@
     // Store install button: shown only when the browser offers installation
     const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 
+    // On an Android phone (normal browser) the button downloads the APVILO app (APK).
+    // Inside the APVILO app itself it stays hidden. Other devices keep the web-app install.
+    const APK_URL = "https://github.com/muminalmujahid1/aplivo-android/releases/latest/download/aplivo.apk";
+    const offerApk = !NativeStore.plugin && /Android/i.test(navigator.userAgent);
+    if (offerApk) $("storeInstall").hidden = false;
+
     window.addEventListener("beforeinstallprompt", event => {
       event.preventDefault();
-      if (standalone) return;
+      if (offerApk || standalone) return;
       deferredInstallPrompt = event;
       $("storeInstall").hidden = false;
     });
 
     $("storeInstall").addEventListener("click", async () => {
+      if (offerApk) { showToast("Download starting..."); window.location.href = APK_URL; return; }
       if (!deferredInstallPrompt) return;
       const prompt = deferredInstallPrompt;
       deferredInstallPrompt = null;
@@ -1109,7 +1116,7 @@
 
     window.addEventListener("appinstalled", () => {
       $("storeInstall").hidden = true;
-      showToast("APLIVO installed!");
+      showToast("APVILO installed!");
     });
 
     if ("serviceWorker" in navigator) {
