@@ -1,10 +1,10 @@
-const CACHE = "mumin-app-store-v4";
+const CACHE = "aplivo-v1";
 
 const FILES = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./assets/mumin-app-store-logo.jpg",
+  "./assets/aplivo-logo.png",
   "./assets/icon-192.png",
   "./assets/icon-512.png"
 ];
