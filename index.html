@@ -11,13 +11,13 @@
   <meta name="copyright" content="Yumnela">
   <meta property="og:title" content="APVILO">
   <meta property="og:description" content="Discover, install and enjoy the best apps, all in one place.">
-  <meta property="og:image" content="./assets/aplivo-logo.png">
+  <meta property="og:image" content="./assets/apvilo-logo.png">
   <meta name="google-site-verification" content="OuyxvgQ2g279YYz9v4QRrTdpvCcr6EDrU5EYn1Ju10I" />
   <title>APVILO</title>
 
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./assets/aplivo-logo.png">
-  <link rel="apple-touch-icon" href="./assets/aplivo-logo.png">
+  <link rel="icon" href="./assets/apvilo-logo.png">
+  <link rel="apple-touch-icon" href="./assets/apvilo-logo.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -226,7 +226,7 @@
   <header>
     <div class="wrap">
       <div class="bar">
-        <div class="logo-mark"><img src="./assets/aplivo-logo.png" alt="APVILO Logo"></div>
+        <div class="logo-mark"><img src="./assets/apvilo-logo.png" alt="APVILO Logo"></div>
         <div class="brand">APVILO</div>
         <button id="storeInstall" hidden>Install APVILO</button>
       </div>
@@ -262,7 +262,7 @@
 
   <script>
     const API_URL = "https://muminappstore.muminalmujahid21.workers.dev/api/apps";
-    const FALLBACK_ICON = "./assets/aplivo-logo.png";
+    const FALLBACK_ICON = "./assets/apvilo-logo.png";
 
     let allApps = [];
     let selectedCategory = "all";
@@ -1093,7 +1093,7 @@
 
     // On an Android phone (normal browser) the button downloads the APVILO app (APK).
     // Inside the APVILO app itself it stays hidden. Other devices keep the web-app install.
-    const APK_URL = "https://github.com/muminalmujahid1/aplivo-android/releases/latest/download/aplivo.apk";
+    const APK_URL = "https://github.com/muminalmujahid1/apvilo-android/releases/latest/download/apvilo.apk";
     const offerApk = !NativeStore.plugin && /Android/i.test(navigator.userAgent);
     if (offerApk) $("storeInstall").hidden = false;
 
