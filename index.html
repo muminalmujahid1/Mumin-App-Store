@@ -86,7 +86,9 @@
     .qa { display:inline-block; background:var(--blue); color:#fff; font-weight:700; font-size:13.5px; line-height:1; padding:9px 18px; border-radius:18px; text-decoration:none; white-space:nowrap; }
     .qa:hover { background:var(--blue-dark); }
     .fslide .qa:hover { background:#e9ecff; }
+    .qa { cursor:pointer; }
     .qa.done { background:var(--tint); color:var(--blue); cursor:default; }
+    .actions a { cursor:pointer; }
 
     /* Stars */
     .stars { display:inline-block; font-size:14px; letter-spacing:1px; line-height:1;
@@ -267,6 +269,159 @@
     let deferredInstallPrompt = null;
 
     const $ = id => document.getElementById(id);
+
+    /* ---------- Android app (Capacitor) ----------
+       Inside the APLIVO Android app a native plugin (AppManager) can see which
+       apps are on the phone, open them, uninstall them and install APK files.
+       In a normal browser none of this is active and the store works as before. */
+    const NativeStore = (function () {
+      let plugin = null;
+      try {
+        const cap = window.Capacitor;
+        if (cap && cap.isNativePlatform && cap.isNativePlatform()) {
+          plugin = (cap.Plugins && cap.Plugins.AppManager) || (cap.registerPlugin ? cap.registerPlugin("AppManager") : null);
+        }
+      } catch (error) { plugin = null; }
+      return { plugin: plugin, ready: false, listening: false };
+    })();
+    let installedMap = {};      // packageName -> { installed, versionName }
+    const progress = {};        // app id -> download percent while installing
+    let watchTimer = null;
+
+    function findApp(id) { return allApps.find(item => Number(item.id) === Number(id)); }
+    function isManaged(app) { return !!(NativeStore.ready && app.packageName && app.downloadUrl); }
+
+    // true when version a is newer than version b
+    function isNewer(a, b) {
+      const pa = String(a || "").split(/[.\-+]/).map(n => parseInt(n, 10) || 0);
+      const pb = String(b || "").split(/[.\-+]/).map(n => parseInt(n, 10) || 0);
+      for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+        const x = pa[i] || 0, y = pb[i] || 0;
+        if (x !== y) return x > y;
+      }
+      return false;
+    }
+
+    function progLabel(percent, short) {
+      return percent >= 100 ? (short ? "…" : "Installing…") : (short ? percent + "%" : "Downloading " + percent + "%");
+    }
+
+    function nativeState(app) {
+      const st = installedMap[app.packageName] || {};
+      return { installed: !!st.installed, update: !!st.installed && isNewer(app.version, st.versionName) };
+    }
+
+    function nativeActionsHTML(app) {
+      const id = Number(app.id);
+      const st = nativeState(app);
+      let main = "";
+      if (progress[id] !== undefined) {
+        main = `<div class="done" data-prog="${id}">${progLabel(progress[id])}</div>`;
+      } else if (st.installed) {
+        main = (st.update ? `<a class="main-action" role="button" onclick="nativeInstall(${id})">Update</a>` : "") +
+          `<a class="${st.update ? "side-action" : "main-action"}" role="button" onclick="nativeOpen(${id})">Open</a>` +
+          `<a class="side-action" role="button" onclick="nativeUninstall(${id})">Uninstall</a>`;
+      } else {
+        main = `<a class="main-action" role="button" onclick="nativeInstall(${id})">Install</a>` +
+          (app.appUrl ? `<a class="side-action" href="${escapeHTML(app.appUrl)}" target="_blank" rel="noopener noreferrer">Open on web</a>` : "");
+      }
+      const note = st.update && progress[id] === undefined
+        ? `<div class="inst-note"><span>New version (v${escapeHTML(app.version)}) available</span></div>` : "";
+      return `<div class="actions">${main}</div>${note}`;
+    }
+
+    function nativeQuickHTML(app) {
+      const id = Number(app.id);
+      const st = nativeState(app);
+      if (progress[id] !== undefined) return `<span class="qa done" data-prog="${id}" data-short="1">${progLabel(progress[id], true)}</span>`;
+      if (st.update) return `<a class="qa" role="button" onclick="event.stopPropagation(); nativeInstall(${id})">Update</a>`;
+      if (st.installed) return `<a class="qa" role="button" onclick="event.stopPropagation(); nativeOpen(${id})">Open</a>`;
+      return `<a class="qa" role="button" onclick="event.stopPropagation(); nativeInstall(${id})">Install</a>`;
+    }
+
+    function refreshAll() {
+      renderApps();
+      const box = $("actionsBox");
+      if (box) { const app = findApp(box.dataset.id); if (app) refreshActions(app); }
+    }
+
+    async function refreshInstalled() {
+      if (!NativeStore.plugin) return false;
+      const packages = allApps.filter(app => app.packageName && app.downloadUrl).map(app => app.packageName);
+      const before = JSON.stringify(installedMap);
+      const result = await NativeStore.plugin.getInstalled({ packages: packages });
+      installedMap = (result && result.results) || {};
+      NativeStore.ready = true;
+      refreshAll();
+      return before !== JSON.stringify(installedMap);
+    }
+
+    // After an install or uninstall screen opens, check every 2 s until the state changes
+    function watchState() {
+      clearInterval(watchTimer);
+      let tries = 0;
+      watchTimer = setInterval(async () => {
+        let changed = false;
+        try { changed = await refreshInstalled(); } catch (error) {}
+        if (changed || ++tries > 45) clearInterval(watchTimer);
+      }, 2000);
+    }
+
+    async function initNative() {
+      if (!NativeStore.plugin) return;
+      try {
+        if (!NativeStore.listening) {
+          NativeStore.listening = true;
+          NativeStore.plugin.addListener("downloadProgress", event => {
+            progress[event.id] = event.percent;
+            document.querySelectorAll('[data-prog="' + Number(event.id) + '"]').forEach(el => {
+              el.textContent = progLabel(event.percent, el.dataset.short === "1");
+            });
+          });
+        }
+        await refreshInstalled();
+      } catch (error) {
+        console.error("Native plugin not available:", error);
+        NativeStore.ready = false;
+      }
+    }
+
+    async function nativeInstall(id) {
+      const app = findApp(id);
+      if (!app || progress[app.id] !== undefined) return;
+      progress[app.id] = 0;
+      refreshAll();
+      if (app.downloads !== null) countDownload(app);
+      try {
+        await NativeStore.plugin.install({ url: app.downloadUrl, id: String(app.id), packageName: app.packageName });
+        watchState();
+      } catch (error) {
+        showToast(error && error.code === "NEEDS_PERMISSION"
+          ? "Allow installs from APLIVO in the settings that just opened, then tap Install again."
+          : "Could not download the app. Please try again.");
+      } finally {
+        delete progress[app.id];
+        refreshAll();
+      }
+    }
+
+    async function nativeOpen(id) {
+      const app = findApp(id);
+      if (!app) return;
+      try { await NativeStore.plugin.open({ packageName: app.packageName }); }
+      catch (error) { showToast("Could not open this app."); refreshInstalled().catch(() => {}); }
+    }
+
+    async function nativeUninstall(id) {
+      const app = findApp(id);
+      if (!app) return;
+      try { await NativeStore.plugin.uninstall({ packageName: app.packageName }); watchState(); }
+      catch (error) { showToast("Could not start uninstall."); }
+    }
+
+    // Coming back from the installer / uninstall screen
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && NativeStore.ready) refreshInstalled().catch(() => {}); });
+    window.addEventListener("focus", () => { if (NativeStore.ready) refreshInstalled().catch(() => {}); });
     const appGrid = $("appGrid");
     const searchInput = $("searchInput");
     const modal = $("appModal");
@@ -384,6 +539,7 @@
     }
 
     function actionsHTML(app) {
+      if (isManaged(app)) return nativeActionsHTML(app);
       const inst = app.downloadUrl ? getInstalled(app.id) : null;
       const installLink = label => `<a class="main-action" id="installLink" href="${escapeHTML(app.downloadUrl)}"
           rel="noopener noreferrer" onclick="startDownload(${Number(app.id)})">${label}</a>`;
@@ -416,6 +572,7 @@
 
     // Small button shown on cards and banners (Install / Update / Open)
     function quickActionHTML(app) {
+      if (isManaged(app)) return nativeQuickHTML(app);
       const id = Number(app.id);
       if (app.downloadUrl) {
         const inst = getInstalled(app.id);
@@ -477,6 +634,7 @@
         buildCategories();
         renderFeatured();
         renderApps();
+        initNative();
       } catch (error) {
         console.error("APLIVO error:", error);
         $("resultsLine").textContent = "";
@@ -698,7 +856,7 @@
           ${app.updatedAt ? `<div><b>${escapeHTML(app.updatedAt)}</b><span>Updated</span></div>` : ""}
         </div>
         <div id="actionsBox" data-id="${Number(app.id)}">${actionsHTML(app)}</div>
-        ${app.downloadUrl ? `
+        ${app.downloadUrl && !isManaged(app) ? `
           <details class="guide" id="installGuide">
             <summary>কীভাবে ইনস্টল করবেন?</summary>
             <ol>
