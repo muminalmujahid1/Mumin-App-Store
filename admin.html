@@ -13,7 +13,7 @@ header{padding:18px;background:#0d2034;border-bottom:1px solid #24445c;display:f
 .logo{font-size:21px;font-weight:bold;color:#9db4ff;display:flex;align-items:center;gap:10px}
 .logo span{color:white}
 .logo .logo-mark{width:46px;height:36px;overflow:hidden;background:#fff;border-radius:8px;flex-shrink:0;display:block}
-.logo .logo-mark img{display:block;width:66px;height:66px;max-width:none;margin:-8px 0 0 -11px}
+.logo .logo-mark img{display:block;width:65px;height:65px;max-width:none;margin:-10px 0 0 -11px}
 main{max-width:1050px;margin:25px auto;padding:14px}
 .panel{background:#10243a;border:1px solid #24445c;border-radius:15px;padding:20px;margin-bottom:20px}
 h2{color:#55ddc9;margin-top:0}
@@ -138,6 +138,10 @@ progress{width:100%;height:12px;margin-top:10px;accent-color:#48d6c2}
           <input name="download_url" type="url" placeholder="https://github.com/.../releases/download/.../app.apk">
         </div>
       </div>
+
+      <label>Package Name (ফোনে অ্যাপ আছে কিনা চেনার জন্য)</label>
+      <input name="package_name" placeholder="com.example.myapp" autocapitalize="none" autocomplete="off" spellcheck="false">
+      <p class="small">অ্যাপের আসল Package Name দিন (যেমন com.example.myapp)। এটা দিলে APVILO অ্যাপে Install-এর জায়গায় Open ও Uninstall দেখাবে।</p>
 
       <div class="upload-area">
         <label>📦 Upload Android APK</label>
@@ -538,7 +542,7 @@ function editApp(id){
 
   [
     "name","description","category","developer",
-    "icon_url","app_url","download_url",
+    "icon_url","app_url","download_url","package_name",
     "platform","version","instructions"
   ].forEach(field=>{
     form.elements[field].value = app[field] || "";
@@ -618,6 +622,7 @@ $("appForm").addEventListener("submit",async e=>{
   app.screenshots = app.screenshots.split(/\n/).map(x=>x.trim()).filter(Boolean);
   app.features = app.features.split(/\n/).map(x=>x.trim()).filter(Boolean);
   app.download_url = app.download_url.trim();
+  app.package_name = (app.package_name || "").trim();
 
   const linkProblem = checkApkLink(app.platform,app.download_url);
   if(linkProblem){
