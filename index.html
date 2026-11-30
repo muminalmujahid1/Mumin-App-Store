@@ -21,7 +21,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
     :root {
@@ -32,31 +32,33 @@
     }
     * { box-sizing:border-box; margin:0; padding:0; }
     html { -webkit-tap-highlight-color:transparent; }
-    body { font-family:'Hind Siliguri','Inter',sans-serif; background:#fff; color:var(--text); min-height:100vh; }
-    button, input, textarea { font:inherit; color:inherit; }
+    body { font-family:'Plus Jakarta Sans','Noto Sans Bengali',sans-serif; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; letter-spacing:-.003em; background:#fff; color:var(--text); min-height:100vh; }
+    button, input, textarea { font:inherit; color:inherit; letter-spacing:inherit; }
     button { cursor:pointer; background:none; border:0; }
     [hidden] { display:none !important; }
     .wrap { max-width:1080px; margin:auto; padding:0 16px; }
 
     /* Header */
-    header { position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--line); }
-    .bar { display:flex; align-items:center; gap:10px; padding-top:10px; }
-    .logo-mark { width:46px; height:36px; overflow:hidden; flex-shrink:0; background:#fff; }
-    .logo-mark img { display:block; width:66px; height:66px; max-width:none; margin:-8px 0 0 -11px; }
-    .brand { font:800 19px Inter,sans-serif; letter-spacing:1.5px; flex:1; min-width:0; color:var(--navy); }
-    #storeInstall { background:var(--blue); color:#fff; font-weight:700; font-size:13px; border-radius:18px; padding:8px 16px; white-space:nowrap; }
+    header { position:sticky; top:0; z-index:20; background:rgba(255,255,255,.94); -webkit-backdrop-filter:saturate(1.4) blur(10px); backdrop-filter:saturate(1.4) blur(10px); }
+    .bar { display:flex; align-items:center; gap:10px; height:60px; }
+    .logo-mark { width:44px; height:32px; overflow:hidden; flex-shrink:0; background:#fff; }
+    .logo-mark img { display:block; width:62px; height:62px; max-width:none; margin:-10px 0 0 -10px; }
+    .brand { font:800 19px 'Plus Jakarta Sans','Noto Sans Bengali',sans-serif; letter-spacing:1.6px; flex:1; min-width:0; color:var(--navy); }
+    #storeInstall { background:var(--blue); color:#fff; font-weight:700; font-size:13px; border-radius:18px; padding:8px 16px; white-space:nowrap; transition:background .2s, transform .15s; }
     #storeInstall:hover { background:var(--blue-dark); }
-    .search { padding:10px 0; }
-    .search input { width:100%; background:var(--soft); border:1.5px solid transparent; border-radius:24px; padding:11px 20px; font-size:15px; outline:none; transition:border-color .2s, background .2s; }
-    .search input:focus { background:#fff; border-color:var(--blue); }
-    .chips { display:flex; gap:8px; overflow-x:auto; padding-bottom:11px; scrollbar-width:none; }
-    .chips::-webkit-scrollbar { display:none; }
-    .chip { flex:0 0 auto; border:1px solid var(--line); background:#fff; border-radius:18px; padding:6px 15px; font-size:13px; color:var(--muted); transition:.15s; }
-    .chip:hover { border-color:var(--navy); color:var(--navy); }
-    .chip.active { background:var(--navy); border-color:var(--navy); color:#fff; font-weight:600; }
+    #storeInstall:active { transform:scale(.96); }
+    .icon-btn { width:42px; height:42px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:var(--navy); flex-shrink:0; transition:background .2s, transform .15s; }
+    .icon-btn:hover { background:var(--soft); }
+    .icon-btn:active { transform:scale(.92); background:var(--tint); }
+    .icon-btn svg { width:24px; height:24px; }
+    .searchbar { animation:barIn .22s ease both; }
+    .searchbar input { flex:1; min-width:0; background:var(--soft); border:1.5px solid transparent; border-radius:24px; padding:10px 18px; font-size:15.5px; outline:none; transition:border-color .2s, background .2s; }
+    .searchbar input:focus { background:#fff; border-color:var(--blue); }
+    .searchbar input::-webkit-search-cancel-button { -webkit-appearance:none; display:none; }
+    header { border-bottom:1px solid var(--line); }
 
-    main.wrap { padding-top:16px; padding-bottom:60px; min-height:70vh; }
-    h1 { font-size:20px; color:var(--navy); }
+    main.wrap { padding-top:16px; padding-bottom:104px; min-height:70vh; }
+    h1 { font-size:21px; font-weight:700; color:var(--navy); letter-spacing:-.01em; }
     .results-line { font-size:13px; color:var(--muted); margin-bottom:12px; }
 
     /* Featured banners */
@@ -69,7 +71,7 @@
     .fslide.t2 { background:linear-gradient(120deg,#08397f,#0b73c4); }
     .fslide.t3 { background:linear-gradient(120deg,#111936,#2a3470); }
     .fs-text { min-width:0; flex:1; }
-    .fs-tag { display:inline-block; font:600 11px Inter,sans-serif; letter-spacing:.6px; text-transform:uppercase; color:rgba(255,255,255,.75); margin-bottom:6px; }
+    .fs-tag { display:inline-block; font:700 11px 'Plus Jakarta Sans',sans-serif; letter-spacing:.6px; text-transform:uppercase; color:rgba(255,255,255,.75); margin-bottom:6px; }
     .fs-text h2 { font-size:23px; line-height:1.25; margin-bottom:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .fs-text p { font-size:13.5px; line-height:1.55; color:rgba(255,255,255,.85); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-bottom:14px; }
     .fs-foot { display:flex; align-items:center; gap:14px; }
@@ -131,28 +133,31 @@
     .modal { display:none; position:fixed; inset:0; z-index:100; background:rgba(8,10,50,.55); align-items:center; justify-content:center; }
     .modal.show { display:flex; }
     .sheet { background:#fff; width:100%; max-width:700px; max-height:92vh; overflow-y:auto; border-radius:22px; padding:0 22px 30px; }
-    .sheet-top { position:sticky; top:0; background:#fff; padding:10px 0; z-index:2; }
-    .back { font-size:24px; width:40px; height:40px; border-radius:50%; margin-left:-8px; }
+    .sheet-top { position:sticky; top:0; background:rgba(255,255,255,.96); padding:8px 0 6px; z-index:2; }
+    .back { width:44px; height:44px; border-radius:50%; margin-left:-8px; display:flex; align-items:center; justify-content:center; color:var(--navy); transition:background .2s, transform .15s; }
+    .back svg { width:26px; height:26px; }
     .back:hover { background:var(--soft); }
-    .head { display:flex; gap:18px; align-items:center; }
-    .head img { width:88px; height:88px; border-radius:22px; object-fit:cover; background:var(--soft); border:1px solid var(--line); flex-shrink:0; }
+    .back:active { transform:scale(.9); background:var(--tint); }
+    .head { display:flex; gap:18px; align-items:center; margin-top:4px; }
+    .head img { width:96px; height:96px; border-radius:24px; object-fit:cover; background:var(--soft); border:1px solid var(--line); box-shadow:0 4px 14px rgba(11,17,96,.12); flex-shrink:0; }
     .head div { min-width:0; overflow-wrap:anywhere; }
-    .head h2 { font-size:23px; line-height:1.3; color:var(--navy); }
-    .head .dev { color:var(--blue); font-weight:600; font-size:14px; }
-    .head .cat { color:var(--muted); font-size:13px; }
-    .facts { display:flex; margin:20px 0 18px; text-align:center; background:var(--soft); border-radius:14px; padding:12px 0; }
+    .head h2 { font-size:24px; line-height:1.25; font-weight:800; letter-spacing:-.015em; color:var(--navy); }
+    .head .dev { color:var(--blue); font-weight:700; font-size:14.5px; margin-top:2px; }
+    .head .cat { color:var(--muted); font-size:13px; margin-top:2px; }
+    .facts { display:flex; margin:22px 0 20px; text-align:center; border:1px solid var(--line); border-radius:16px; padding:13px 0; }
     .facts div { flex:1; padding:0 6px; min-width:0; }
     .facts div + div { border-left:1px solid var(--line); }
-    .facts b { display:block; font-size:14px; color:var(--navy); }
-    .facts span { font-size:12px; color:var(--muted); }
+    .facts b { display:block; font-size:15px; font-weight:700; color:var(--navy); }
+    .facts span { font-size:12px; color:var(--muted); display:block; margin-top:2px; }
     .actions { display:flex; gap:10px; }
-    .actions a { flex:1; text-align:center; text-decoration:none; border-radius:12px; padding:12px; font-weight:700; font-size:15px; }
+    .actions a { flex:1; text-align:center; text-decoration:none; border-radius:26px; padding:13px 10px; font-weight:700; font-size:15px; line-height:1.2; }
     .main-action { background:var(--blue); color:#fff; }
     .main-action:hover { background:var(--blue-dark); }
-    .actions .done { flex:1; text-align:center; border-radius:12px; padding:12px; font-weight:700; font-size:15px; background:var(--tint); color:var(--blue-dark); }
+    .actions .done { flex:1; text-align:center; border-radius:26px; padding:13px; font-weight:700; font-size:15px; background:var(--tint); color:var(--blue-dark); }
     .inst-note { margin-top:8px; font-size:13px; color:var(--muted); display:flex; gap:14px; flex-wrap:wrap; }
     .inst-note a, .inst-note button { color:var(--blue-dark); font-size:13px; font-weight:600; text-decoration:none; padding:0; }
-    .side-action { border:1.5px solid var(--blue); color:var(--blue); }
+    .side-action { border:1.5px solid #b9c0f5; color:var(--blue-dark); background:#fff; }
+    .side-action:hover { background:var(--tint); }
     .section { margin-top:25px; }
     .section h3 { font-size:17px; color:var(--navy); margin-bottom:8px; }
     .section p, .section li { font-size:14px; line-height:1.8; color:var(--muted); white-space:pre-line; overflow-wrap:anywhere; }
@@ -161,7 +166,7 @@
     .shots button { flex:0 0 auto; }
     .shots img { display:block; height:260px; max-width:75vw; object-fit:contain; border-radius:14px; background:var(--soft); }
     .guide { margin-top:14px; border:1px solid var(--line); border-radius:14px; padding:11px 14px; }
-    .guide summary { cursor:pointer; font-weight:600; font-size:14px; }
+    .guide summary { cursor:pointer; font-weight:600; font-size:14.5px; color:var(--navy); }
     .guide ol { padding-left:20px; margin-top:7px; }
     .guide li, .guide p { font-size:13.5px; line-height:1.8; color:var(--muted); }
 
@@ -206,8 +211,41 @@
     .viewer { display:none; position:fixed; inset:0; z-index:150; background:rgba(0,0,0,.92); align-items:center; justify-content:center; padding:15px; }
     .viewer.show { display:flex; }
     .viewer img { max-width:100%; max-height:100%; }
-    .toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:var(--navy); color:#fff; padding:11px 18px; border-radius:12px; z-index:200; font-size:13px; opacity:0; pointer-events:none; transition:.3s; max-width:calc(100% - 30px); text-align:center; }
+    .toast { position:fixed; bottom:92px; left:50%; transform:translateX(-50%); background:var(--navy); color:#fff; padding:11px 18px; border-radius:12px; z-index:200; font-size:13px; opacity:0; pointer-events:none; transition:.3s; max-width:calc(100% - 30px); text-align:center; }
     .toast.show { opacity:1; }
+
+    /* Bottom navigation (Games / Apps) */
+    .bottom-nav { position:fixed; left:0; right:0; bottom:0; z-index:40; background:rgba(255,255,255,.96); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+      border-top:1px solid var(--line); padding:8px 12px calc(8px + env(safe-area-inset-bottom)); }
+    .nav-in { display:flex; max-width:520px; margin:auto; }
+    .nav-btn { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--muted); font-size:12.5px; font-weight:600; padding:2px 0; }
+    .nav-pill { width:64px; height:32px; border-radius:16px; display:flex; align-items:center; justify-content:center; transition:background .25s ease, color .25s ease, transform .15s ease; }
+    .nav-pill svg { width:24px; height:24px; transition:transform .25s ease; }
+    .nav-btn:active .nav-pill { transform:scale(.92); }
+    .nav-btn.active { color:var(--navy); font-weight:700; }
+    .nav-btn.active .nav-pill { background:var(--tint); color:var(--navy); }
+    .nav-btn.active .nav-pill svg { transform:scale(1.06); }
+
+    /* Gentle motion */
+    @keyframes barIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+    @keyframes rise { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+    @keyframes sheetIn { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
+    main.fade { animation:fadeIn .3s ease both; }
+    .app-grid.anim .app-card { animation:rise .38s cubic-bezier(.2,.7,.2,1) both; animation-delay:calc(var(--i, 0) * 35ms); }
+    .app-card { transition:border-color .2s, box-shadow .2s, transform .15s; }
+    .app-card:active { transform:scale(.985); }
+    .hcard { transition:transform .15s; }
+    .hcard:active { transform:scale(.96); }
+    .qa, .main-action, .side-action, .submit { transition:background .2s, transform .15s, box-shadow .2s; }
+    .qa:active, .main-action:active, .side-action:active { transform:scale(.96); }
+    .modal.show { animation:fadeIn .2s ease both; }
+    .modal.show .sheet { animation:sheetIn .28s cubic-bezier(.2,.7,.2,1) both; }
+    .fslide { transition:transform .2s; }
+    .fslide:active { transform:scale(.99); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration:.01ms !important; animation-delay:0ms !important; transition-duration:.01ms !important; }
+    }
 
     @media (min-width:760px) {
       .fslide { flex:0 0 calc(50% - 7px); }
@@ -225,15 +263,23 @@
 <body>
   <header>
     <div class="wrap">
-      <div class="bar">
+      <div class="bar" id="barMain">
         <div class="logo-mark"><img src="./assets/apvilo-logo.png" alt="APVILO Logo"></div>
         <div class="brand">APVILO</div>
         <button id="storeInstall" hidden>Install APVILO</button>
+        <button class="icon-btn" id="searchOpen" aria-label="Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        </button>
       </div>
-      <div class="search">
-        <input id="searchInput" type="search" placeholder="Search apps..." aria-label="Search apps">
+      <div class="bar searchbar" id="barSearch" hidden>
+        <button class="icon-btn" id="searchClose" aria-label="Close search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        </button>
+        <input id="searchInput" type="search" placeholder="Search apps and games" aria-label="Search apps and games" autocomplete="off">
+        <button class="icon-btn" id="searchClear" aria-label="Clear" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
       </div>
-      <div class="chips" id="categories"></div>
     </div>
   </header>
 
@@ -243,7 +289,7 @@
       <div class="feat-dots" id="featDots"></div>
     </section>
     <div id="popularBlock" class="block" hidden>
-      <div class="block-title"><h2>Popular Apps</h2></div>
+      <div class="block-title"><h2 id="popularTitle">Popular Apps</h2></div>
       <div class="hrow" id="popularRow"></div>
     </div>
     <h1 id="listTitle">Apps</h1>
@@ -251,9 +297,22 @@
     <div class="app-grid" id="appGrid"></div>
   </main>
 
+  <nav class="bottom-nav" aria-label="Main">
+    <div class="nav-in">
+      <button class="nav-btn" data-tab="games" aria-label="Games">
+        <span class="nav-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12a4 4 0 0 1 4 4v2.5a3 3 0 0 1-5.2 2l-1.6-1.8H8.8l-1.6 1.8A3 3 0 0 1 2 14.5V12a4 4 0 0 1 4-4z"/><path d="M7.5 10.2v3.6M5.7 12h3.6"/><circle cx="15.6" cy="11.2" r=".7" fill="currentColor"/><circle cx="17.8" cy="13" r=".7" fill="currentColor"/></svg></span>
+        <span>Games</span>
+      </button>
+      <button class="nav-btn active" data-tab="apps" aria-label="Apps">
+        <span class="nav-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.7"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.7"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.7"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.7"/></svg></span>
+        <span>Apps</span>
+      </button>
+    </div>
+  </nav>
+
   <div class="modal" id="appModal" role="dialog" aria-modal="true">
     <div class="sheet" id="sheet">
-      <div class="sheet-top"><button class="back" id="modalClose" aria-label="Go back">←</button></div>
+      <div class="sheet-top"><button class="back" id="modalClose" aria-label="Go back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
       <div id="modalBody"></div>
     </div>
   </div>
@@ -264,8 +323,18 @@
     const API_URL = "https://muminappstore.muminalmujahid21.workers.dev/api/apps";
     const FALLBACK_ICON = "./assets/apvilo-logo.png";
 
+    // Package names of Android apps, by app id. This is how the APVILO app finds out
+    // which apps are already on the phone (shows Open / Uninstall instead of Install).
+    // The server does not send package_name yet, so add each app here: id: "package.name"
+    const PACKAGE_NAMES = {
+      7: "com.davetchat.app"      // DavitChat
+    };
+
     let allApps = [];
-    let selectedCategory = "all";
+    let currentTab = "apps";   // "apps" or "games"
+    let searchOpen = false;
+    const isGame = app => /^(games?|গেমস?|গেম)$/i.test(String(app.category || "").trim());
+    const tabApps = () => allApps.filter(app => currentTab === "games" ? isGame(app) : !isGame(app));
     let deferredInstallPrompt = null;
 
     const $ = id => document.getElementById(id);
@@ -318,15 +387,15 @@
       if (progress[id] !== undefined) {
         main = `<div class="done" data-prog="${id}">${progLabel(progress[id])}</div>`;
       } else if (st.installed) {
-        main = (st.update ? `<a class="main-action" role="button" onclick="nativeInstall(${id})">Update</a>` : "") +
+        main = `<a class="side-action" role="button" onclick="nativeUninstall(${id})">Uninstall</a>` +
           `<a class="${st.update ? "side-action" : "main-action"}" role="button" onclick="nativeOpen(${id})">Open</a>` +
-          `<a class="side-action" role="button" onclick="nativeUninstall(${id})">Uninstall</a>`;
+          (st.update ? `<a class="main-action" role="button" onclick="nativeInstall(${id})">Update</a>` : "");
       } else {
         main = `<a class="main-action" role="button" onclick="nativeInstall(${id})">Install</a>` +
           (app.appUrl ? `<a class="side-action" href="${escapeHTML(app.appUrl)}" target="_blank" rel="noopener noreferrer">Open on web</a>` : "");
       }
       const note = st.update && progress[id] === undefined
-        ? `<div class="inst-note"><span>New version (v${escapeHTML(app.version)}) available</span></div>` : "";
+        ? `<div class="inst-note"><span>নতুন ভার্সন (v${escapeHTML(app.version)}) এসেছে</span></div>` : "";
       return `<div class="actions">${main}</div>${note}`;
     }
 
@@ -488,7 +557,10 @@
         screenshots: parseList(app.screenshots).map(safeURL).filter(Boolean),
         features: parseList(app.features),
         instructions: parseList(app.instructions),
-        packageName: /^[A-Za-z][\w]*(\.[A-Za-z][\w]*)+$/.test(String(app.package_name || "")) ? String(app.package_name) : "",
+        packageName: (function () {
+          const pkg = String(app.package_name || PACKAGE_NAMES[app.id] || "");
+          return /^[A-Za-z][\w]*(\.[A-Za-z][\w]*)+$/.test(pkg) ? pkg : "";
+        })(),
         ratingAvg: Number(app.rating_avg) || 0,
         ratingCount: Number(app.rating_count) || 0
       };
@@ -546,14 +618,11 @@
       let main = "", note = "";
 
       if (app.downloadUrl) {
-        if (inst && inst.version === app.version) {
-          main = app.packageName
-            ? `<a class="main-action" href="intent:#Intent;package=${escapeHTML(app.packageName)};end">Open</a>`
-            : `<div class="done">✓ Installed</div>`;
-          note = `<div class="inst-note"><a href="${escapeHTML(app.downloadUrl)}" onclick="startDownload(${Number(app.id)})">Download again</a><button onclick="resetInstalled(${Number(app.id)})">Not installed? Reset</button></div>`;
-        } else if (inst) {
+        if (inst && inst.version === app.version && app.packageName) {
+          main = `<a class="main-action" href="intent:#Intent;package=${escapeHTML(app.packageName)};end">Open</a>`;
+        } else if (inst && inst.version !== app.version) {
           main = installLink("Update");
-          note = `<div class="inst-note"><span>New version (v${escapeHTML(app.version)}) available</span></div>`;
+          note = `<div class="inst-note"><span>নতুন ভার্সন (v${escapeHTML(app.version)}) এসেছে</span></div>`;
         } else {
           main = installLink("Install");
         }
@@ -576,13 +645,11 @@
       const id = Number(app.id);
       if (app.downloadUrl) {
         const inst = getInstalled(app.id);
-        if (inst && inst.version === app.version) {
-          return app.packageName
-            ? `<a class="qa" href="intent:#Intent;package=${escapeHTML(app.packageName)};end" onclick="event.stopPropagation()">Open</a>`
-            : `<span class="qa done">Installed</span>`;
+        if (inst && inst.version === app.version && app.packageName) {
+          return `<a class="qa" href="intent:#Intent;package=${escapeHTML(app.packageName)};end" onclick="event.stopPropagation()">Open</a>`;
         }
         return `<a class="qa" href="${escapeHTML(app.downloadUrl)}" rel="noopener noreferrer"
-          onclick="event.stopPropagation(); startDownload(${id})">${inst ? "Update" : "Install"}</a>`;
+          onclick="event.stopPropagation(); startDownload(${id})">${inst && inst.version !== app.version ? "Update" : "Install"}</a>`;
       }
       if (app.appUrl) {
         return `<a class="qa" href="${escapeHTML(app.appUrl)}" target="_blank" rel="noopener noreferrer"
@@ -631,9 +698,8 @@
           // stays null until the server sends a count
           downloads: typeof app.download_count === "number" ? app.download_count : null
         }));
-        buildCategories();
         renderFeatured();
-        renderApps();
+        renderApps(true);
         initNative();
       } catch (error) {
         console.error("APVILO error:", error);
@@ -642,21 +708,6 @@
         $("featuredBlock").hidden = true;
         appGrid.innerHTML = '<div class="state">Could not load apps. Please check your internet connection.<br><button onclick="loadApps()">Try again</button></div>';
       }
-    }
-
-    function buildCategories() {
-      const names = ["all", ...new Set(allApps.map(app => app.category))];
-      $("categories").innerHTML = names.map(name => `
-        <button class="chip ${selectedCategory === name ? "active" : ""}"
-          data-category="${escapeHTML(name)}">${name === "all" ? "All apps" : escapeHTML(name)}</button>
-      `).join("");
-      $("categories").querySelectorAll(".chip").forEach(chip => {
-        chip.addEventListener("click", () => {
-          selectedCategory = chip.dataset.category;
-          buildCategories();
-          renderApps();
-        });
-      });
     }
 
     function iconTag(app) {
@@ -678,7 +729,7 @@
     }
 
     function popularApps() {
-      return allApps
+      return tabApps()
         .filter(app => app.downloads !== null && app.downloads > 0)
         .sort((a, b) => b.downloads - a.downloads)
         .slice(0, 10);
@@ -688,7 +739,7 @@
     let featTimer = null;
 
     function featuredApps() {
-      return allApps
+      return tabApps()
         .filter(app => app.downloadUrl || app.appUrl)
         .sort((a, b) => (b.downloads || 0) - (a.downloads || 0) || b.ratingAvg - a.ratingAvg || Number(b.id) - Number(a.id))
         .slice(0, 5);
@@ -770,30 +821,35 @@
       $("featDots").querySelectorAll(".fdot").forEach((dot, i) => dot.classList.toggle("on", i === best));
     }
 
-    function renderApps() {
+    function renderApps(animate) {
       const term = searchInput.value.trim().toLowerCase();
-      const filtering = term !== "" || selectedCategory !== "all";
-      const list = allApps.filter(app =>
-        (selectedCategory === "all" || app.category === selectedCategory) &&
-        [app.name, app.description, app.category, app.developer].join(" ").toLowerCase().includes(term));
+      const filtering = term !== "";
+      const list = filtering
+        ? allApps.filter(app => [app.name, app.description, app.category, app.developer].join(" ").toLowerCase().includes(term))
+        : tabApps();
+      const noun = currentTab === "games" ? "game" : "app";
 
-      // Banners and popular row: only on the plain home view
+      // Banners and popular row: only on the plain tab view
       $("featuredBlock").hidden = filtering || $("featTrack").children.length === 0;
       refreshFeaturedActions();
 
       const popular = filtering ? [] : popularApps();
       $("popularBlock").hidden = popular.length < 3;
       if (popular.length >= 3) $("popularRow").innerHTML = popular.map(hcardHTML).join("");
+      $("popularTitle").textContent = currentTab === "games" ? "Popular Games" : "Popular Apps";
 
-      $("listTitle").textContent = filtering ? "Results" : "All apps";
-      $("resultsLine").textContent = `${bn(list.length)} ${list.length === 1 ? "app" : "apps"}`;
+      $("listTitle").textContent = filtering ? "Results" : (currentTab === "games" ? "All games" : "All apps");
+      $("resultsLine").textContent = filtering
+        ? `${bn(list.length)} ${list.length === 1 ? "result" : "results"}`
+        : `${bn(list.length)} ${list.length === 1 ? noun : noun + "s"}`;
+      appGrid.classList.toggle("anim", animate === true);
       appGrid.innerHTML = list.length ? list.map(app => {
         const bits = [];
         if (app.ratingCount > 0) bits.push(miniRating(app));
         if (app.downloadUrl && app.downloads !== null) bits.push("⬇ " + bn(app.downloads));
         if (!bits.length) bits.push("New");
         return `
-        <div class="app-card" role="button" tabindex="0" onclick="showDetails(${Number(app.id)})"
+        <div class="app-card" style="--i:${Math.min(list.indexOf(app), 10)}" role="button" tabindex="0" onclick="showDetails(${Number(app.id)})"
           onkeydown="if(event.key==='Enter')showDetails(${Number(app.id)})">
           <div class="ac-top">
             ${iconTag(app)}
@@ -809,7 +865,7 @@
             ${quickActionHTML(app)}
           </div>
         </div>`;
-      }).join("") : '<div class="state">No apps found.</div>';
+      }).join("") : `<div class="state">${filtering ? "Nothing found." : (currentTab === "games" ? "No games yet." : "No apps yet.")}</div>`;
     }
 
     function listSection(title, items) {
@@ -858,15 +914,14 @@
         <div id="actionsBox" data-id="${Number(app.id)}">${actionsHTML(app)}</div>
         ${app.downloadUrl && !isManaged(app) ? `
           <details class="guide" id="installGuide">
-            <summary>কীভাবে ইনস্টল করবেন?</summary>
+            <summary>ইনস্টল করতে অসুবিধা হচ্ছে?</summary>
             <ol>
-              <li><b>Install</b> চাপলে APK ফাইল ডাউনলোড হবে।</li>
-              <li>ব্রাউজার সতর্ক করলে, অ্যাপটির উৎসে আস্থা থাকলে <b>Download anyway</b> চাপুন।</li>
-              <li>ডাউনলোড শেষে ফাইলটি খুলুন।</li>
-              <li>অনুমতি চাইলে <b>Allow from this source</b> চালু করে ফিরে আসুন।</li>
-              <li><b>Install</b> বা <b>Update</b> চাপুন।</li>
+              <li><b>Install</b> বাটনে চাপ দিলে অ্যাপের ফাইল নেমে আসবে।</li>
+              <li>ফোন বা ব্রাউজার সতর্ক করলে <b>তবুও ডাউনলোড করুন</b> চাপুন।</li>
+              <li>ফাইলটি নামা হলে খুলুন। ফোন অনুমতি চাইলে অনুমতি দিয়ে আবার ফাইলটি খুলুন।</li>
+              <li>এবার <b>ইনস্টল</b> চাপলেই অ্যাপ বসে যাবে।</li>
             </ol>
-            <p>ফোনভেদে লেখাগুলো একটু আলাদা হতে পারে।</p>
+            <p>ফোনের মডেল ভেদে শব্দগুলো একটু অন্যরকম হতে পারে।</p>
           </details>` : ""}
         ${app.screenshots.length ? `<div class="section"><h3>Screenshots</h3><div class="shots">
           ${app.screenshots.map(url => `<button onclick="showImage(this)"><img src="${escapeHTML(url)}" alt="App screenshot" loading="lazy"></button>`).join("")}
@@ -1071,8 +1126,39 @@
       if (event.key !== "Escape") return;
       if ($("viewer").classList.contains("show")) $("viewer").classList.remove("show");
       else if (modal.classList.contains("show")) closeModal();
+      else if (searchOpen) closeSearch();
     });
-    searchInput.addEventListener("input", renderApps);
+    /* ---------- Tabs and search ---------- */
+    function setTab(tab) {
+      if (tab === currentTab && !searchOpen) return;
+      currentTab = tab;
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
+      if (searchOpen) closeSearch(true);
+      renderFeatured();
+      renderApps(true);
+      const main = document.querySelector("main");
+      main.classList.remove("fade"); void main.offsetWidth; main.classList.add("fade");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function openSearch() {
+      searchOpen = true;
+      $("barMain").hidden = true;
+      $("barSearch").hidden = false;
+      searchInput.focus();
+    }
+    function closeSearch(skipRender) {
+      searchOpen = false;
+      searchInput.value = "";
+      $("searchClear").hidden = true;
+      $("barSearch").hidden = true;
+      $("barMain").hidden = false;
+      if (skipRender !== true) renderApps(true);
+    }
+    document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => setTab(btn.dataset.tab)));
+    $("searchOpen").addEventListener("click", openSearch);
+    $("searchClose").addEventListener("click", () => closeSearch());
+    $("searchClear").addEventListener("click", () => { searchInput.value = ""; $("searchClear").hidden = true; searchInput.focus(); renderApps(false); });
+    searchInput.addEventListener("input", () => { $("searchClear").hidden = searchInput.value === ""; renderApps(false); });
 
     // Banner: pause while the person is touching it, keep dots in sync
     (function () {
