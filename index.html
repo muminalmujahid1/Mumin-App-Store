@@ -962,7 +962,7 @@
             </ol>
             <p>ফোনের মডেল ভেদে শব্দগুলো একটু অন্যরকম হতে পারে।</p>
           </details>` : ""}
-        ${app.screenshots.length ? `<div class="section"><h3>Screenshots</h3><div class="shots">
+        ${app.screenshots.length ? `<div class="section"><div class="shots">
           ${app.screenshots.map(url => `<button onclick="showImage(this)"><img src="${escapeHTML(url)}" alt="App screenshot" loading="lazy"></button>`).join("")}
         </div></div>` : ""}
         <div class="section"><h3>About this app</h3><p>${escapeHTML(app.description)}</p></div>
