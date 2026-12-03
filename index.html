@@ -330,6 +330,36 @@
       7: "com.davetchat.app"      // DavitChat
     };
 
+    /* ---------- Users counter (Firebase) ----------
+       Every app that has apvilo-tracker.js inside it reports its first open here.
+       Firestore document id = "app-" + app id (example: app-7). */
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBordBjv2FqihN2fGmF7oaDUDvHO0r3Gz4",
+      authDomain: "apvilo.firebaseapp.com",
+      projectId: "apvilo",
+      storageBucket: "apvilo.firebasestorage.app",
+      messagingSenderId: "866481299292",
+      appId: "1:866481299292:web:888128d32ea3c50d476b99"
+    };
+    const USER_COUNTS = {};
+    const userCount = app => USER_COUNTS["app-" + Number(app.id)] || 0;
+    async function loadUserCounts() {
+      try {
+        const base = "https://www.gstatic.com/firebasejs/10.14.1/";
+        const appMod = await import(base + "firebase-app.js");
+        const fsMod = await import(base + "firebase-firestore.js");
+        const db = fsMod.getFirestore(appMod.initializeApp(FIREBASE_CONFIG, "apvilo-store"));
+        fsMod.onSnapshot(fsMod.collection(db, "apps"), snap => {
+          snap.forEach(d => { USER_COUNTS[d.id] = Number(d.data().installs) || 0; });
+          if (allApps.length) renderApps(false);
+          document.querySelectorAll("#userCount").forEach(el => {
+            const a = allApps.find(x => Number(x.id) === Number(el.dataset.id));
+            if (a) el.textContent = bn(userCount(a));
+          });
+        }, error => console.warn("User counter unavailable:", error));
+      } catch (error) { console.warn("User counter not loaded:", error); }
+    }
+
     let allApps = [];
     let currentTab = "apps";   // "apps" or "games"
     let searchOpen = false;
@@ -701,6 +731,7 @@
         renderFeatured();
         renderApps(true);
         initNative();
+        loadUserCounts();
       } catch (error) {
         console.error("APVILO error:", error);
         $("resultsLine").textContent = "";
@@ -847,6 +878,7 @@
         const bits = [];
         if (app.ratingCount > 0) bits.push(miniRating(app));
         if (app.downloadUrl && app.downloads !== null) bits.push("⬇ " + bn(app.downloads));
+        if ((app.downloadUrl || app.appUrl) && userCount(app) > 0) bits.push("👤 " + bn(userCount(app)));
         if (!bits.length) bits.push("New");
         return `
         <div class="app-card" style="--i:${Math.min(list.indexOf(app), 10)}" role="button" tabindex="0" onclick="showDetails(${Number(app.id)})"
@@ -908,6 +940,7 @@
         <div class="facts">
           <div id="factRating">${ratingFact(app)}</div>
           ${app.downloadUrl && app.downloads !== null ? `<div><b id="downloadCount" data-id="${Number(app.id)}">${bn(app.downloads)}</b><span>Downloads</span></div>` : ""}
+          ${app.downloadUrl || app.appUrl ? `<div><b id="userCount" data-id="${Number(app.id)}">${bn(userCount(app))}</b><span>Users</span></div>` : ""}
           <div><b>${escapeHTML(app.version)}</b><span>Version</span></div>
           ${app.updatedAt ? `<div><b>${escapeHTML(app.updatedAt)}</b><span>Updated</span></div>` : ""}
         </div>
